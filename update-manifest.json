@@ -1,16 +1,16 @@
 {
- "version": "1.3.57",
- "build_id": "1798557379620-1e1ba888",
- "release_id": "1798557379620-1e1ba888",
+ "version": "1.3.58",
+ "build_id": "1798557408679-a3b83b14",
+ "release_id": "1798557408679-a3b83b14",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1148025,
+ "size_bytes": 1148022,
  "mandatory": false,
  "notes": [
-  "Update push hote hi popup"
+  "Chart panel size chota Quotex jaisa"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "761f9f84ade892cb2c2e9636ce0cbc1a0216830e15b3f224750de7d7c3634fc3",
-   "size": 912843,
+   "sha256": "6fa8b35ee5d678ec3c21e8e038f3df510f3b57fd64d5f6ac016e836908ed4a06",
+   "size": 912840,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
