@@ -513,8 +513,13 @@
       display:flex; gap:8px; align-items:center; pointer-events:none; }
     .qx-panel { background:#141D31; padding:10px 14px 12px;
       border-top:1px solid rgba(148,163,184,0.14); }
-    .qx-pair-row { display:flex; align-items:center; gap:8px;
-      margin-bottom:10px; cursor:pointer; }
+    .qx-pair-row { display:flex; align-items:center; gap:6px;
+      margin-bottom:10px; cursor:pointer; flex-wrap:nowrap;
+      overflow:hidden; }
+    .qx-pair-row #chart-pair-name { flex:0 1 auto; min-width:0; }
+    .qx-pending-label { color:#2E7CF6; font-size:11px;
+      font-weight:800; letter-spacing:.3px; white-space:nowrap;
+      flex-shrink:0; }
     .qx-pair-row #chart-pair-name { font-size:16px; font-weight:800; }
     .qx-pair-row #chart-pair-payout { color:#F5A623; font-size:16px; }
     .qx-boxes { display:flex; gap:12px; }
@@ -4324,6 +4329,12 @@
             <span id="chart-feed-badge" style="font-size:11px; font-weight:700; color:#8A94A6;">—</span>
             <span id="chart-price" style="font-size:14px; font-weight:800; color:#fff; font-variant-numeric:tabular-nums;">—</span>
           </div>
+          <div style="position:absolute; top:8px; right:10px; z-index:3; display:flex; gap:6px; align-items:center;">
+            <span id="manual-mode-badge" style="font-size:11px; font-weight:800; padding:3px 9px; border-radius:99px; background:rgba(42,51,72,0.85); color:#8A94A6;">DEMO</span>
+            <span class="selector-box chart-tf-box" onclick="openPicker('chartDuration')" title="Timeframe" style="background:rgba(42,51,72,0.85) !important;">
+              <span id="chart-tf-label">M1</span><span style="color:#8A94A6;">⌄</span>
+            </span>
+          </div>
           <button id="chart-live-btn" type="button" onclick="_chartGoLive()">● Live</button>
         </div>
         <button id="chart-signal-notice" type="button" onclick="openSignalDrawingPair()" style="display:none; width:100%; margin:0; padding:9px 10px; border:none; background:rgba(240,185,11,.14); color:var(--text-primary); font-size:12.5px; font-weight:800; text-align:left; cursor:pointer;"></button>
@@ -4334,19 +4345,16 @@
             <span id="chart-pair-payout">—</span>
             <span style="color:#8A94A6;">⌄</span>
             <span style="flex:1;"></span>
-            <span style="color:#2E7CF6; font-size:12px; font-weight:800; letter-spacing:.4px;">PENDING TRADE</span>
+            <span class="qx-pending-label">PENDING TRADE</span>
             <button id="qx-pending-toggle" type="button" onclick="event.stopPropagation(); _qxPendingToggle()" aria-label="Pending trade"
-              style="width:46px; height:26px; border-radius:99px; border:2px solid #2E7CF6; background:transparent; position:relative; cursor:pointer; flex-shrink:0;">
+              style="width:42px; height:24px; border-radius:99px; border:2px solid #2E7CF6; background:transparent; position:relative; cursor:pointer; flex-shrink:0;">
               <span id="qx-pending-knob" style="position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#2E7CF6; transition:left .15s;"></span>
             </button>
-            <span id="manual-mode-badge" style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px; background:#2A3348; color:#8A94A6;">DEMO</span>
-            <span class="selector-box chart-tf-box" onclick="event.stopPropagation(); openPicker('chartDuration')" title="Timeframe">
-              <span id="chart-tf-label">M1</span><span style="color:#8A94A6;">⌄</span>
-            </span>
+
           </div>
           <div class="qx-boxes">
             <div class="qx-box">
-              <span class="qx-box-label" id="qx-timer-label">Timer</span>
+              <span class="qx-box-label" id="qx-timer-label">Time</span>
               <div class="qx-box-value" id="manual-expiry-label">00:01:00</div>
               <input id="qx-pending-time" type="time" style="display:none; background:transparent; border:none; color:#fff; font-size:17px; font-weight:700; width:100%;">
             </div>
@@ -7461,7 +7469,7 @@
       const timeIn = el('qx-pending-time');
       const exp = el('manual-expiry-label');
       const lab = el('qx-timer-label');
-      if (knob) knob.style.left = _qxPendingOn ? '22px' : '2px';
+      if (knob) knob.style.left = _qxPendingOn ? '19px' : '2px';
       if (tog) tog.style.background = _qxPendingOn
         ? 'rgba(46,124,246,0.25)' : 'transparent';
       if (timeIn && exp && lab) {
@@ -7475,7 +7483,7 @@
         } else {
           timeIn.style.display = 'none';
           exp.style.display = 'block';
-          lab.textContent = 'Timer';
+          lab.textContent = 'Time';
           if (_qxPendingTimer) {
             clearTimeout(_qxPendingTimer);
             _qxPendingTimer = null;
