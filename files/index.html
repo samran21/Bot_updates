@@ -13624,17 +13624,18 @@
       });
     }
     setTimeout(otaAutoCheck, 1500);
-    /* Real-time triggers: resume par (30s throttle) aur har
-       3 minute safety poll; server push miss ho jaye tab bhi
-       popup aaye. Manual Check hamesha snooze tor-ta hai. */
+    /* Real-time popup (Samran 2026-12-29): GitHub repo par
+       naya update push hote hi app mein popup show ho.
+       Har 15 second auto check + resume par foran check.
+       Naya build snooze bhi tor deta hai. */
     let _otaLastResumeCheck = 0;
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible') return;
-      if (Date.now() - _otaLastResumeCheck < 30000) return;
+      if (Date.now() - _otaLastResumeCheck < 5000) return;
       _otaLastResumeCheck = Date.now();
       checkOtaUpdate(false);
     });
-    setInterval(function () { checkOtaUpdate(false); }, 180000);
+    setInterval(function () { checkOtaUpdate(false); }, 15000);
 
     async function signOutBroker() {
       try {

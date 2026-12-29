@@ -1,16 +1,16 @@
 {
- "version": "1.3.56",
- "build_id": "1798557240180-6f990812",
- "release_id": "1798557240180-6f990812",
+ "version": "1.3.57",
+ "build_id": "1798557379620-1e1ba888",
+ "release_id": "1798557379620-1e1ba888",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1088354,
+ "size_bytes": 1148025,
  "mandatory": false,
  "notes": [
-  "Quotex screenshot jaisa Time SWITCH Payout"
+  "Update push hote hi popup"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,9 +22,15 @@
   },
   {
    "path": "index.html",
-   "sha256": "717146b4a5e72445c620de7b379d90c96bb38e2882e0cc7ef774a97ad4dbd74b",
-   "size": 912810,
+   "sha256": "761f9f84ade892cb2c2e9636ce0cbc1a0216830e15b3f224750de7d7c3634fc3",
+   "size": 912843,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
+  },
+  {
+   "path": "ota_update.py",
+   "sha256": "90001f85d17bd32a84da8b1804789ed6860107dace9d15a297e61132dac188aa",
+   "size": 59638,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/ota_update.py"
   }
  ]
 }
