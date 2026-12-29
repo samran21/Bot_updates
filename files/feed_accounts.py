@@ -162,7 +162,7 @@ _STALE_RECONNECT_S = 45.0
 # pool bhar ke liye rukta hai; saved-token connect (sign-in page
 # chhoota hi nahi) kabhi nahi rukta.
 _POOL_PAUSE_UNTIL = [0.0]
-_POOL_PAUSE_S = 300.0
+_POOL_PAUSE_S = 900.0
 # Fresh sign-in ek ke baad ek foran nahi: do fresh login ke
 # darmiyan kam se kam itna gap, aur jab fresh login chal raha
 # ho to warmer fetch bojh bilkul band (login pehle).
@@ -3564,7 +3564,7 @@ def _backoff_for_error(text, attempt):
         # zyada se zyada 15 minute khamoshi — sign-in page
         # ko saans milegi aur block khud khatam hoga.
         # Saved-token connect is se nahi rukta.
-        return min(120.0 * (2 ** attempt), _BACKOFF_MAX_S)
+        return min(300.0 * (2 ** attempt), _BACKOFF_MAX_S)
     return min(5.0 * (2 ** min(attempt, 4)), 60.0)
 
 
