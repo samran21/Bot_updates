@@ -13771,7 +13771,27 @@
     });
     setInterval(function () { checkOtaUpdate(false); }, 15000);
 
+    /* Session isolation (2026-12-29): logout/account switch
+       par purani session ka saara local data saaf — chart
+       cache, tap markers, pending timer, drawing signal —
+       taake doosre account ka data mix na ho. */
+    function _wipeLocalSession() {
+      try {
+        _qxTapMarkers = [];
+        if (_qxPendingTimer) {
+          clearTimeout(_qxPendingTimer);
+          _qxPendingTimer = null;
+        }
+        _qxPendingOn = false;
+        state.drawingSignal = null;
+        _manualTradeLocal = null;
+        _chartLastSig = '';
+        if (typeof _chartCache !== 'undefined' && _chartCache
+            && _chartCache.clear) _chartCache.clear();
+      } catch (e) { /* saaf na ho to bhi logout aage badhe */ }
+    }
     async function signOutBroker() {
+      _wipeLocalSession();
       try {
         await apiPost('/api/broker/logout', {});
       } catch (e) { /* still show the sign-in form */ }
@@ -17519,6 +17539,7 @@
     async function confirmClearLogin() {
       if (!confirm('Clear the saved Quotex login? You will need to sign in again to trade.')) return;
       try {
+        _wipeLocalSession();
         await _clearSavedLogin();
         renderSecurity();
         showToast('Saved Quotex login cleared');
