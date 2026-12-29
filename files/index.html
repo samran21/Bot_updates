@@ -626,6 +626,8 @@
     .qx-pending-label { font-size:10px; }
     #qx-pending-time { background:transparent !important;
       border:none !important; }
+
+    .qx-payout-row { margin-top:12px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .param-box {
       background: var(--bg-card-elevated); border: 1px solid var(--border-subtle);
@@ -4432,17 +4434,15 @@
               <div class="qx-box-value" id="manual-expiry-label">00:01:00</div>
               <input id="qx-pending-time" type="time" style="display:none; background:transparent; border:none; color:#fff; font-size:17px; font-weight:700; width:100%;">
             </div>
-            <div class="qx-box">
+            <div class="qx-box" style="position:relative;">
               <span class="qx-box-label">Investment</span>
+              <span onclick="_qxSwitchMode()" style="position:absolute; left:50%; transform:translateX(-50%); bottom:-8px; background:#141D31; padding:0 6px; color:#2E7CF6; font-size:11px; font-weight:800; letter-spacing:.6px; cursor:pointer; line-height:1.4; z-index:2;">SWITCH</span>
               <div class="qx-invest">
                 <button id="manual-amount-minus" class="qx-step" type="button" aria-label="Decrease amount" onclick="stepManualAmount(-1)">−</button>
                 <span><input id="manual-amount" type="number" inputmode="numeric" min="1" max="100" step="1" value="1" oninput="_qxPayout()"> <span id="qx-stake-suffix">$</span></span>
                 <button id="manual-amount-plus" class="qx-step" type="button" aria-label="Increase amount" onclick="stepManualAmount(1)">+</button>
               </div>
             </div>
-          </div>
-          <div style="display:flex; justify-content:flex-end; margin-top:2px;">
-            <span onclick="_qxSwitchMode()" style="color:#2E7CF6; font-size:12px; font-weight:800; letter-spacing:.6px; cursor:pointer; padding:2px 6px;">SWITCH</span>
           </div>
           <div class="qx-payout-row"><span>Payout</span><b id="qx-payout-value">—</b></div>
           <div class="qx-buy-sell">
