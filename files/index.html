@@ -611,6 +611,21 @@
       padding-right:2px; }
     #qx-pending-toggle { flex-shrink:0; margin-right:2px; }
     .qx-pair-row #chart-pair-name { flex:1 1 auto; }
+
+    /* Panel polish (2026-12-29): Time/Investment ek jitni
+       height, toggle sleek compact. */
+    .qx-boxes { align-items:stretch; }
+    .qx-box { min-height:44px; display:flex;
+      flex-direction:column; justify-content:center;
+      box-sizing:border-box; }
+    .qx-invest { width:100%; }
+    #qx-pending-toggle { width:36px !important;
+      height:20px !important; border-width:1.5px !important; }
+    #qx-pending-knob { width:14px !important;
+      height:14px !important; top:1.5px !important; }
+    .qx-pending-label { font-size:10px; }
+    #qx-pending-time { background:transparent !important;
+      border:none !important; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .param-box {
       background: var(--bg-card-elevated); border: 1px solid var(--border-subtle);
@@ -7571,7 +7586,7 @@
       const timeIn = el('qx-pending-time');
       const exp = el('manual-expiry-label');
       const lab = el('qx-timer-label');
-      if (knob) knob.style.left = _qxPendingOn ? '19px' : '2px';
+      if (knob) knob.style.left = _qxPendingOn ? '17px' : '2px';
       if (tog) tog.style.background = _qxPendingOn
         ? 'rgba(46,124,246,0.25)' : 'transparent';
       if (timeIn && exp && lab) {

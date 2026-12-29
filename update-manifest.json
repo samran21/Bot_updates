@@ -1,16 +1,16 @@
 {
- "version": "1.3.68",
- "build_id": "1798558834191-1b1beea6",
- "release_id": "1798558834191-1b1beea6",
+ "version": "1.3.69",
+ "build_id": "1798559056648-78d54712",
+ "release_id": "1798559056648-78d54712",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1159666,
+ "size_bytes": 1160308,
  "mandatory": false,
  "notes": [
-  "Session isolation logout wipe"
+  "Trading panel alignment polish"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "1d64d3b576facc195929bc391044c39dc11f501a41070d46b058d4ce62b95a6c",
-   "size": 924484,
+   "sha256": "f04896ad908ef73e2f687d8f556e8748ac830fd712d7648afbcf130bf2fbd0e0",
+   "size": 925126,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
