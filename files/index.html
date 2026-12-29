@@ -4606,6 +4606,12 @@
             <div class="menu-item-left"><span>⬇️</span><span>Check for updates</span></div>
             <div class="menu-item-right"><span id="ota-version" style="color:var(--text-secondary); font-size:13px;">v1.0.0</span><span>›</span></div>
           </div>
+          <!-- Rollback (Samran 2026-12-29): pichle OTA version
+               par wapas jana ho to yahan se, login/data mehfooz. -->
+          <div class="menu-item-row" onclick="otaRollback()">
+            <div class="menu-item-left"><span>↩️</span><span>Rollback to previous version</span></div>
+            <div class="menu-item-right"><span>›</span></div>
+          </div>
         </div>
         <button class="btn-danger" id="btn-app-logout" style="width:100%; margin-top:14px;" onclick="confirmAppLogout()">Log out</button>
       </div>
@@ -13573,6 +13579,26 @@
             'Check your internet connection and try again.', true);
         }
         return null;
+      }
+    }
+    async function otaRollback() {
+      showOtaMessagePopup('Rolling back…',
+        'Going back to the previous version. '
+        + 'Your login and data will stay safe.', false);
+      try {
+        const res = await otaAction(
+          { ota_action: 'rollback' }, 30000);
+        if (res && res.ok) {
+          showOtaMessagePopup('Rollback done',
+            'Previous version restored. '
+            + 'Please close and reopen the app.', false);
+        } else {
+          showOtaMessagePopup('Rollback not available',
+            'No previous version found on this phone.', false);
+        }
+      } catch (e) {
+        showOtaMessagePopup('Rollback failed',
+          'Please try again.', true);
       }
     }
     async function startOtaDownload() {
