@@ -603,6 +603,14 @@
     #qx-pending-time::-webkit-calendar-picker-indicator {
       display:none; -webkit-appearance:none; }
     #qx-pending-time:focus { outline:none; }
+
+    /* Pending toggle andar (2026-12-29): panel ke kinare se
+       bahar na nikle, pair naam sikud jaye. */
+    .qx-panel { box-sizing:border-box; overflow:hidden; }
+    .qx-pair-row { width:100%; box-sizing:border-box;
+      padding-right:2px; }
+    #qx-pending-toggle { flex-shrink:0; margin-right:2px; }
+    .qx-pair-row #chart-pair-name { flex:1 1 auto; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .param-box {
       background: var(--bg-card-elevated); border: 1px solid var(--border-subtle);

@@ -1,16 +1,16 @@
 {
- "version": "1.3.65",
- "build_id": "1798558207768-71ad9b68",
- "release_id": "1798558207768-71ad9b68",
+ "version": "1.3.66",
+ "build_id": "1798558232465-31ef0a55",
+ "release_id": "1798558232465-31ef0a55",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1157622,
+ "size_bytes": 1157984,
  "mandatory": false,
  "notes": [
-  "Time Investment label Quotex style"
+  "Pending toggle andar, label fix"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "01a228f519d3bae6135dc9ee1c31c879c83665271c46bcc94f1f1d581ac8633c",
-   "size": 922440,
+   "sha256": "b2e41c8a04bad87042b622f3f09642e01a421e57c2938307a5033415ba843da6",
+   "size": 922802,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
