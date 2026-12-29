@@ -36,7 +36,7 @@ _BACKOFF_START_S = 30.0
 # Rate limit par ab lambi khamoshi hai (300/600/900s), screen
 # par countdown dikhta hai, aur tab tak chart+signal main
 # backup se chalte hain. Saved-token connect is se nahi rukta.
-_BACKOFF_MAX_S = 60.0
+_BACKOFF_MAX_S = 900.0
 # Fast fetching (Samran 2026-12-29: 1 sec me 50-100 tick ya
 # jitne zyada possible): poll ceiling 4/sec se 100/sec.
 # Asal tick broker jitne bhejega utne hi aayenge, nakli tick
@@ -162,11 +162,11 @@ _STALE_RECONNECT_S = 45.0
 # pool bhar ke liye rukta hai; saved-token connect (sign-in page
 # chhoota hi nahi) kabhi nahi rukta.
 _POOL_PAUSE_UNTIL = [0.0]
-_POOL_PAUSE_S = 30.0
+_POOL_PAUSE_S = 300.0
 # Fresh sign-in ek ke baad ek foran nahi: do fresh login ke
 # darmiyan kam se kam itna gap, aur jab fresh login chal raha
 # ho to warmer fetch bojh bilkul band (login pehle).
-_FRESH_LOGIN_GAP_S = 3.5
+_FRESH_LOGIN_GAP_S = 20.0
 _FRESH_LOGIN_ACTIVE = [0]
 _LAST_FRESH_LOGIN_AT = [0.0]
 
@@ -1524,7 +1524,7 @@ def _note_pool_rate_limit(text, seconds=None):
             wait = 0.0
         if not math.isfinite(wait):
             wait = 60.0 if wait > 0 else 0.0
-        wait = min(60.0, max(_POOL_PAUSE_S, wait))
+        wait = min(900.0, max(_POOL_PAUSE_S, wait))
         _POOL_PAUSE_UNTIL[0] = max(_POOL_PAUSE_UNTIL[0],
                                    time.time() + wait)
         try:
@@ -3557,12 +3557,14 @@ def _backoff_for_error(text, attempt):
     except (TypeError, ValueError, OverflowError):
         attempt = 0
     if hard:
-        # Mirror rotation ke dauran 3s; saare 5 host fail hon
-        # to 30s, phir zyada se zyada 60s. Kabhi 13 minute nahi.
-        if attempt < len(_MIRROR_HOSTS):
-            return 3.0
-        cycle = attempt // len(_MIRROR_HOSTS)
-        return min(30.0 * (2 ** max(0, cycle - 1)), _BACKOFF_MAX_S)
+        # Blocked/429 par foran doosre mirror par login try
+        # karna block ko zinda rakhta tha (Samran screenshot
+        # 2026-12-29: market-qx.info blocked, waiting to
+        # retry). Ab pehli nakami par 2 minute, phir dugna,
+        # zyada se zyada 15 minute khamoshi — sign-in page
+        # ko saans milegi aur block khud khatam hoga.
+        # Saved-token connect is se nahi rukta.
+        return min(120.0 * (2 ** attempt), _BACKOFF_MAX_S)
     return min(5.0 * (2 ** min(attempt, 4)), 60.0)
 
 

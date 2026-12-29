@@ -1,18 +1,16 @@
 {
- "version": "1.3.45",
- "build_id": "1798554907601-06dedad0",
- "release_id": "1798554907601-06dedad0",
+ "version": "1.3.46",
+ "build_id": "1798555503685-c7081c8d",
+ "release_id": "1798555503685-c7081c8d",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1836960,
+ "size_bytes": 1837119,
  "mandatory": false,
  "notes": [
-  "Saare open pairs background warm, chart switch zero latency",
-  "Ek haftay ki candles backfill",
-  "Saare feed accounts parallel, tez tick"
+  "Sign-in block fix: login retry ab lambi khamoshi ke baad hoga, block khud khatam hoga"
  ],
  "apk_url": "",
  "delta_files": [
@@ -24,8 +22,8 @@
   },
   {
    "path": "feed_accounts.py",
-   "sha256": "1f0ba2f6c1e1da61000a8fb7eb16b68d796c46c479addd78192d14149680f1a0",
-   "size": 175385,
+   "sha256": "124cd15baafed47976c453d90fa00362645bc0f2768e1b6a2d4ee2d6804f8e90",
+   "size": 175544,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {
