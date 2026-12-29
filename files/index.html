@@ -3496,7 +3496,7 @@
           </div>
           <span style="color:var(--text-secondary);">›</span>
         </div>
-        <div class="list-row" onclick="showToast('Telegram bot is not connected in this build')">
+        <div class="list-row" onclick="openTelegramSettings()">
           <div class="row-left">
             <div class="icon-badge telegram-badge">✈</div>
             <div>
@@ -9017,7 +9017,7 @@
          direction upper-cased, timeframe from timeframe_sec,
          entry label from entry_time. */
       const lgs = s.lastGeneratedSignal;
-      if (lgs) rememberDrawingSignal(lgs);
+      if (lgs) { rememberDrawingSignal(lgs); _tgMaybeSendSignal(lgs); }
       if (s.lastResultDetail && state.drawingSignal) {
         const _dd = s.lastResultDetail;
         const _dsig = state.drawingSignal;
@@ -13694,6 +13694,140 @@
         showOtaMessagePopup('Rollback failed',
           'Please try again.', true);
       }
+    }
+    /* Telegram bot (Samran 2026-12-29): signal aate hi
+       QUANTEX style format me Telegram par bhejo. Token
+       sirf is phone par save hota hai, kahin aur nahi jata
+       siwaye Telegram API ke. */
+    function _tgConfig() {
+      try {
+        return {
+          token: localStorage.getItem('stratex_tg_token') || '',
+          chat: localStorage.getItem('stratex_tg_chat') || '',
+          auto: localStorage.getItem('stratex_tg_auto') === '1',
+        };
+      } catch (e) { return { token: '', chat: '', auto: false }; }
+    }
+    function openTelegramSettings() {
+      const cfg = _tgConfig();
+      const box = document.getElementById('ota-popup');
+      if (!box) return;
+      box.innerHTML = '<div style="background:#101b2e;'
+        + 'border:1px solid #1e293b;border-radius:18px;'
+        + 'padding:22px;max-width:400px;width:calc(100% - 32px);">'
+        + '<div style="font-size:19px;font-weight:900;color:#fff;">'
+        + 'Telegram Bot</div>'
+        + '<div style="margin-top:8px;font-size:13px;color:#aebdd4;'
+        + 'line-height:1.55;">BotFather se bot banao, token yahan '
+        + 'paste karo. Channel/group ki chat ID dalo '
+        + '(maslan @mychannel ya -1001234567890). Signal aate hi '
+        + 'message khud jayega.</div>'
+        + '<input id="tg-token" type="password" placeholder="Bot token" '
+        + 'value="' + escHtml(cfg.token) + '" style="width:100%;'
+        + 'margin-top:14px;padding:12px;border-radius:10px;'
+        + 'border:1px solid #26324a;background:#0b1220;color:#fff;'
+        + 'box-sizing:border-box;">'
+        + '<input id="tg-chat" type="text" placeholder="Chat ID / @channel" '
+        + 'value="' + escHtml(cfg.chat) + '" style="width:100%;'
+        + 'margin-top:10px;padding:12px;border-radius:10px;'
+        + 'border:1px solid #26324a;background:#0b1220;color:#fff;'
+        + 'box-sizing:border-box;">'
+        + '<label style="display:flex;gap:8px;align-items:center;'
+        + 'margin-top:12px;color:#c7d3e6;font-size:13.5px;">'
+        + '<input id="tg-auto" type="checkbox"'
+        + (cfg.auto ? ' checked' : '')
+        + '> Har naya signal automatic bhejo</label>'
+        + '<div style="display:flex;gap:10px;margin-top:18px;">'
+        + '<button type="button" onclick="saveTelegramSettings(true)" '
+        + 'style="flex:1;background:#229ED9;color:#fff;border:0;'
+        + 'border-radius:12px;padding:13px;font-weight:800;'
+        + 'cursor:pointer;">Save + Test</button>'
+        + '<button type="button" onclick="closeOtaPopup(false)" '
+        + 'style="flex:1;background:transparent;color:#aebdd4;'
+        + 'border:1px solid #26324a;border-radius:12px;padding:13px;'
+        + 'font-weight:700;cursor:pointer;">Close</button>'
+        + '</div></div>';
+      box.style.display = 'flex';
+    }
+    async function _tgSend(text) {
+      const cfg = _tgConfig();
+      if (!cfg.token || !cfg.chat) return false;
+      const r = await fetch('https://api.telegram.org/bot'
+        + cfg.token + '/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: cfg.chat, text: text }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!j.ok) throw new Error(j.description || 'Telegram error');
+      return true;
+    }
+    async function saveTelegramSettings(test) {
+      try {
+        localStorage.setItem('stratex_tg_token',
+          document.getElementById('tg-token').value.trim());
+        localStorage.setItem('stratex_tg_chat',
+          document.getElementById('tg-chat').value.trim());
+        localStorage.setItem('stratex_tg_auto',
+          document.getElementById('tg-auto').checked ? '1' : '0');
+      } catch (e) { /* ignore */ }
+      if (test) {
+        try {
+          await _tgSend('✅ STRATEX Bot connected.\n'
+            + 'Signals will appear here.');
+          showToast('Telegram connected — test message sent');
+          closeOtaPopup(false);
+        } catch (e) {
+          showToast('Telegram: ' + (e.message || e));
+        }
+      }
+    }
+    function _tgSignalText(sig) {
+      const dir = String(sig.direction || '').toUpperCase();
+      const entry = Number(sig.entry_time || 0);
+      const t = entry ? new Date(entry * 1000) : new Date();
+      const hhmm = String(t.getHours()).padStart(2, '0') + ':'
+        + String(t.getMinutes()).padStart(2, '0');
+      const score = Math.round(Number(sig.score
+        || sig.confidence_score || 0));
+      const asset = String(sig.asset_display || sig.asset
+        || sig.pair || '');
+      const tf = Number(sig.timeframe_sec || 60);
+      const lines = [
+        '╔══════════════╗',
+        '  👑 STRATEX-BOT SIGNAL 👑',
+        '╚══════════════╝',
+        '━━━━━━━━━━━━',
+        '📊 Asset      : ' + asset,
+        '🏦 Broker     : QUOTEX',
+        '📈 Trend      : ' + (dir === 'CALL' ? 'Bullish' : 'Bearish'),
+        (dir === 'CALL' ? '🔼 Direction  : CALL ↑'
+                        : '🔻 Direction  : PUT ↓'),
+        '⏱ Timeframe  : M' + Math.max(1, Math.round(tf / 60)),
+        '⏰ Entry      : ' + hhmm,
+        '⚡ Strength   : ' + (score >= 85 ? 'Strong '
+          : score >= 70 ? 'Medium ' : '') + score + '% 🟢',
+        '🤖 Strategy   : ' + String(sig.strategy || 'STRATEX'),
+        '🚨 MTG        : STEP 1 IF REQUIRED',
+      ];
+      if (sig.payout) lines.push('💎 Payout     : '
+        + Math.round(Number(sig.payout)) + '%');
+      lines.push('━━━━━━━━━━━━');
+      if (sig.support) lines.push('🛡 Support    : ' + sig.support);
+      if (sig.resistance) lines.push(
+        '🚧 Resistance : ' + sig.resistance);
+      if (sig.support || sig.resistance) lines.push('━━━━━━━━━━━━');
+      lines.push('👑 Owner : Samran');
+      return lines.join('\n');
+    }
+    let _tgLastSignalId = '';
+    function _tgMaybeSendSignal(sig) {
+      const cfg = _tgConfig();
+      if (!cfg.auto || !cfg.token || !cfg.chat || !sig) return;
+      const id = String(sig.signal_id || sig.entry_time || '');
+      if (!id || id === _tgLastSignalId) return;
+      _tgLastSignalId = id;
+      _tgSend(_tgSignalText(sig)).catch(() => {});
     }
     async function startOtaDownload() {
       const btn = document.getElementById('ota-update-now');
