@@ -7215,9 +7215,26 @@
       }
       const expLabel = el('manual-expiry-label');
       if (expLabel) {
-        const _sec = _manualTfSec();
-        expLabel.textContent = '00:' + String(Math.floor(_sec / 60)).padStart(2, '0')
-          + ':' + String(_sec % 60).padStart(2, '0');
+        /* Signal time (Samran 2026-12-29): jis waqt signal
+           mile, wahi waqt Time box mein likha aaye. Signal
+           na ho to expiry time dikhe. */
+        const _sig = state.drawingSignal;
+        const _sigEntry = _sig ? Number(_sig.entry_time || 0) : 0;
+        if (_sigEntry > 0
+            && Math.abs(Date.now() / 1000 - _sigEntry) < 3600) {
+          const _d = new Date(_sigEntry * 1000);
+          expLabel.textContent =
+            String(_d.getHours()).padStart(2, '0') + ':'
+            + String(_d.getMinutes()).padStart(2, '0') + ':'
+            + String(_d.getSeconds()).padStart(2, '0');
+          expLabel.style.color = '#F5A623';
+        } else {
+          const _sec = _manualTfSec();
+          expLabel.textContent = '00:'
+            + String(Math.floor(_sec / 60)).padStart(2, '0')
+            + ':' + String(_sec % 60).padStart(2, '0');
+          expLabel.style.color = '';
+        }
       }
       _qxPayout();
       const mt = (s && s.manual_trade) || _manualTradeLocal || {};
