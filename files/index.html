@@ -4392,7 +4392,7 @@
 
           </div>
           <div class="qx-boxes">
-            <div class="qx-box">
+            <div class="qx-box" id="qx-time-box" onclick="_qxTimeMenu()" style="cursor:pointer;">
               <span class="qx-box-label" id="qx-timer-label">Time</span>
               <div class="qx-box-value" id="manual-expiry-label">00:01:00</div>
               <input id="qx-pending-time" type="time" style="display:none; background:transparent; border:none; color:#fff; font-size:17px; font-weight:700; width:100%;">
@@ -4401,7 +4401,7 @@
               <span class="qx-box-label">Investment</span>
               <div class="qx-invest">
                 <button id="manual-amount-minus" class="qx-step" type="button" aria-label="Decrease amount" onclick="stepManualAmount(-1)">−</button>
-                <span><input id="manual-amount" type="number" inputmode="numeric" min="1" max="100" step="1" value="1" oninput="_qxPayout()"> $</span>
+                <span><input id="manual-amount" type="number" inputmode="numeric" min="1" max="100" step="1" value="1" oninput="_qxPayout()"> <span id="qx-stake-suffix">$</span></span>
                 <button id="manual-amount-plus" class="qx-step" type="button" aria-label="Increase amount" onclick="stepManualAmount(1)">+</button>
               </div>
             </div>
@@ -7634,9 +7634,8 @@
       if (Date.now() < (_manualTapLocks[direction] || 0)) return;
       _manualTapLocks[direction] = Date.now() + 600;
       const amtBox = el('manual-amount');
-      const amount = Math.max(1, Math.min(100,
-        Math.floor(Number(amtBox && amtBox.value) || 1)));
-      if (amtBox) amtBox.value = amount;
+      const amount = Math.max(1, Math.min(10000,
+        Math.floor(_qxStakeAmount() || 1)));
       const _assetCode = pair.code || pair.id;
       const _durationSec = _manualTfSec();
       const _mode = ((state.lastState && state.lastState.broker
@@ -15643,16 +15642,98 @@
       }, { passive: false });
       c.addEventListener('dblclick', (e) => { e.preventDefault(); _chartGoLive(); });
     }
+    /* SWITCH (Samran 2026-12-29): stake fixed $ ya balance
+       ke percentage me — Quotex jaisa. */
+    let _qxStakePct = false;
+    function _qxStakeAmount() {
+      const raw = Math.max(0, Number((document.getElementById(
+        'manual-amount') || {}).value) || 0);
+      if (!_qxStakePct) return raw;
+      const bal = Number(state.lastState && state.lastState.broker
+        && state.lastState.broker.balance) || 0;
+      return bal > 0 ? Math.max(1, Math.floor(bal * raw / 100)) : raw;
+    }
     function _qxSwitchMode() {
-      const mode = ((state.lastState && state.lastState.broker
-        && state.lastState.broker.mode) || 'DEMO').toUpperCase();
-      setAccountMode(mode === 'REAL' ? 'DEMO' : 'REAL');
+      _qxStakePct = !_qxStakePct;
+      const suf = document.getElementById('qx-stake-suffix');
+      if (suf) suf.textContent = _qxStakePct ? '%' : '$';
+      _qxPayout();
+      showToast(_qxStakePct
+        ? 'Stake: percentage of balance'
+        : 'Stake: fixed amount');
+    }
+    /* Time menu (Samran 2026-12-29 screenshot): Time par tap
+       ho to TIMER/TIME tabs wala menu, gol clock nahi. */
+    function _qxTimeMenu() {
+      let box = document.getElementById('qx-time-menu');
+      if (box) { box.remove(); return; }
+      box = document.createElement('div');
+      box.id = 'qx-time-menu';
+      box.style.cssText = 'position:fixed; left:12px; bottom:210px;'
+        + 'z-index:999; background:#1B2438; border-radius:16px;'
+        + 'padding:14px; width:min(330px,calc(100vw - 24px));'
+        + 'box-shadow:0 24px 60px rgba(0,0,0,.6);';
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(),
+        now.getDate(), now.getHours(), now.getMinutes() + 1);
+      const offs = [1,2,3,4,5,10,15,30,45,60,120,240];
+      const fmt = d => String(d.getHours()).padStart(2,'0') + ':'
+        + String(d.getMinutes()).padStart(2,'0');
+      let html = '<div style="display:flex; background:#111827;'
+        + 'border-radius:10px; overflow:hidden; margin-bottom:12px;">'
+        + '<button type="button" onclick="_qxTimerTab()" style="flex:1;'
+        + 'padding:10px; border:none; background:transparent;'
+        + 'color:#fff; font-weight:800; cursor:pointer;">TIMER</button>'
+        + '<button type="button" style="flex:1; padding:10px;'
+        + 'border:none; background:#0B84FF; color:#fff;'
+        + 'font-weight:800;">TIME</button></div>'
+        + '<div style="display:grid; grid-template-columns:repeat(3,1fr);'
+        + 'gap:8px;">';
+      offs.forEach((o, i) => {
+        const t = fmt(new Date(base.getTime() + o * 60000));
+        html += '<button type="button" onclick="_qxPickTime(\''
+          + t + '\')" style="padding:12px 0; border:none;'
+          + 'border-radius:10px; font-size:15px; font-weight:700;'
+          + 'cursor:pointer; color:#fff; background:'
+          + (i === 0 ? '#0B84FF' : '#3A4358') + ';">' + t + '</button>';
+      });
+      html += '</div><button type="button" '
+        + 'onclick="_qxSetManually()" style="width:100%; margin-top:10px;'
+        + 'padding:12px; border:none; border-radius:10px;'
+        + 'background:#3A4358; color:#fff; font-size:15px;'
+        + 'cursor:pointer;">Set manually</button>';
+      box.innerHTML = html;
+      document.body.appendChild(box);
+    }
+    function _qxPickTime(t) {
+      const box = document.getElementById('qx-time-menu');
+      if (box) box.remove();
+      if (!_qxPendingOn) _qxPendingToggle();
+      const timeIn = el('qx-pending-time');
+      if (timeIn) timeIn.value = t;
+      const exp = el('manual-expiry-label');
+      if (exp) { exp.textContent = t; exp.style.display = 'block'; }
+      if (timeIn) timeIn.style.display = 'none';
+    }
+    function _qxSetManually() {
+      const box = document.getElementById('qx-time-menu');
+      if (box) box.remove();
+      if (!_qxPendingOn) _qxPendingToggle();
+      const timeIn = el('qx-pending-time');
+      if (timeIn) { timeIn.style.display = 'block'; timeIn.focus(); }
+    }
+    function _qxTimerTab() {
+      const box = document.getElementById('qx-time-menu');
+      if (box) box.remove();
+      openPicker('chartDuration');
     }
     function _qxPayout() {
       const out = document.getElementById('qx-payout-value');
       if (!out) return;
-      const amt = Math.max(0, Number((document.getElementById(
-        'manual-amount') || {}).value) || 0);
+      const amt = (typeof _qxStakeAmount === 'function')
+        ? _qxStakeAmount()
+        : Math.max(0, Number((document.getElementById(
+          'manual-amount') || {}).value) || 0);
       const payTxt = String((document.getElementById(
         'chart-pair-payout') || {}).textContent || '');
       const pay = parseFloat(payTxt);
