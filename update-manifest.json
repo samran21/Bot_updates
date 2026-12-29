@@ -1,16 +1,16 @@
 {
- "version": "1.3.64",
- "build_id": "1798558109353-cf72c3f0",
- "release_id": "1798558109353-cf72c3f0",
+ "version": "1.3.65",
+ "build_id": "1798558207768-71ad9b68",
+ "release_id": "1798558207768-71ad9b68",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1157092,
+ "size_bytes": 1157622,
  "mandatory": false,
  "notes": [
-  "SWITCH stake percentage, Time menu"
+  "Time Investment label Quotex style"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "7821430a9a1b0d3afb8d05bb6169f3351c4861003413e1c8a53e5154e57609f7",
-   "size": 921910,
+   "sha256": "01a228f519d3bae6135dc9ee1c31c879c83665271c46bcc94f1f1d581ac8633c",
+   "size": 922440,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
