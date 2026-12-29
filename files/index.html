@@ -13710,8 +13710,15 @@
     }
     function openTelegramSettings() {
       const cfg = _tgConfig();
-      const box = document.getElementById('ota-popup');
-      if (!box) return;
+      let box = document.getElementById('ota-popup');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'ota-popup';
+        box.style.cssText = 'position:fixed;inset:0;z-index:9999;'
+          + 'background:rgba(4,8,16,.72);display:flex;'
+          + 'align-items:center;justify-content:center;padding:20px;';
+        document.body.appendChild(box);
+      }
       box.innerHTML = '<div style="background:#101b2e;'
         + 'border:1px solid #1e293b;border-radius:18px;'
         + 'padding:22px;max-width:400px;width:calc(100% - 32px);">'
