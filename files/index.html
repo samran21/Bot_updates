@@ -13443,7 +13443,40 @@
       if (box) box.style.display = 'none';
       if (_otaTimer) { clearInterval(_otaTimer); _otaTimer = null; }
     }
+    /* Check for updates popup form (Samran 2026-12-29): tap
+       karte hi popup form khule — pehle "Checking...", phir
+       update ho to Update Now wala form, na ho to up-to-date
+       form. Toast par nahi chhorna. */
+    function showOtaMessagePopup(title, body, retry) {
+      const box = document.getElementById('ota-popup');
+      if (!box) return;
+      box.innerHTML = '<div style="background:#101b2e;'
+        + 'border:1px solid #1e293b;border-radius:18px;'
+        + 'padding:22px;max-width:400px;width:calc(100% - 32px);'
+        + 'box-shadow:0 24px 60px rgba(0,0,0,.55);">'
+        + '<div style="font-size:19px;font-weight:900;color:#fff;">'
+        + escHtml(title) + '</div>'
+        + '<div style="margin-top:8px;font-size:13.5px;'
+        + 'line-height:1.55;color:#aebdd4;">' + escHtml(body)
+        + '</div><div style="display:flex;gap:10px;margin-top:20px;">'
+        + (retry ? '<button type="button" '
+          + 'onclick="checkOtaUpdate(true)" style="flex:1;'
+          + 'background:#0284c7;color:#fff;border:0;'
+          + 'border-radius:12px;padding:13px;font-weight:800;'
+          + 'font-size:14.5px;cursor:pointer;">Try Again</button>'
+          : '')
+        + '<button type="button" onclick="closeOtaPopup(false)" '
+        + 'style="flex:1;background:transparent;color:#aebdd4;'
+        + 'border:1px solid #26324a;border-radius:12px;'
+        + 'padding:13px;font-weight:700;font-size:14.5px;'
+        + 'cursor:pointer;">Close</button></div></div>';
+      box.style.display = 'flex';
+    }
     async function checkOtaUpdate(manual, silent) {
+      if (manual) {
+        showOtaMessagePopup('Checking for updates…',
+          'Please wait, looking for a new version.', false);
+      }
       try {
         const info = await otaAction(
           { ota_action: 'check', manual: !!manual }, 12000);
@@ -13466,11 +13499,16 @@
             && !snoozed && !silent) {
           showOtaPopup(info);
         } else if (manual) {
-          showToast(info.message || 'No update available.');
+          showOtaMessagePopup('You are up to date',
+            'Version v' + (info.current_version || '')
+            + ' is the latest version.', false);
         }
         return info;
       } catch (e) {
-        if (manual) showToast('Could not check for updates.');
+        if (manual) {
+          showOtaMessagePopup('Could not check for updates',
+            'Check your internet connection and try again.', true);
+        }
         return null;
       }
     }
