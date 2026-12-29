@@ -498,6 +498,55 @@
     #candleCanvas { display:block; width:100%; max-width:620px; margin:0 auto; height:auto;
       aspect-ratio:720/760; border-radius:10px; background:#0A101D;
       border:1px solid rgba(148,163,184,0.12); }
+
+    /* Quotex full-screen chart (Samran 2026-12-29: sara same
+       to same full screen, bas pending trade na ho) */
+    #view-chart { padding:0 !important; }
+    #view-chart .qx-card { padding:0 !important; margin:0; border:none;
+      border-radius:0; background:#0D1424; display:flex;
+      flex-direction:column; height:calc(100dvh - 150px); }
+    #view-chart .chart-wrap { flex:1; min-height:0; max-width:none;
+      width:100%; position:relative; }
+    #view-chart #candleCanvas { width:100%; height:100%; max-width:none;
+      aspect-ratio:auto; border:none; border-radius:0; background:#0D1424; }
+    .qx-overlay { position:absolute; top:8px; left:10px; z-index:3;
+      display:flex; gap:8px; align-items:center; pointer-events:none; }
+    .qx-panel { background:#141D31; padding:10px 14px 12px;
+      border-top:1px solid rgba(148,163,184,0.14); }
+    .qx-pair-row { display:flex; align-items:center; gap:8px;
+      margin-bottom:10px; cursor:pointer; }
+    .qx-pair-row #chart-pair-name { font-size:16px; font-weight:800; }
+    .qx-pair-row #chart-pair-payout { color:#F5A623; font-size:16px; }
+    .qx-boxes { display:flex; gap:12px; }
+    .qx-box { flex:1; border:1px solid rgba(148,163,184,0.35);
+      border-radius:10px; padding:8px 12px; position:relative;
+      background:transparent; }
+    .qx-box-label { position:absolute; top:-8px; left:10px;
+      background:#141D31; padding:0 5px; font-size:11px;
+      color:#8A94A6; }
+    .qx-box-value { font-size:17px; font-weight:700; color:#fff; }
+    .qx-invest { display:flex; align-items:center;
+      justify-content:space-between; }
+    .qx-step { width:34px; height:34px; border-radius:50%; border:none;
+      background:#2A3348; color:#fff; font-size:18px; font-weight:800;
+      cursor:pointer; flex-shrink:0; }
+    #manual-amount { width:64px; background:transparent; border:none;
+      color:#fff; font-size:17px; font-weight:800; text-align:center; }
+    .qx-payout-row { display:flex; justify-content:space-between;
+      align-items:center; margin:12px 2px; color:#8A94A6;
+      font-size:14px; border-bottom:1px dotted rgba(148,163,184,0.35);
+      padding-bottom:8px; }
+    .qx-payout-row b { color:#fff; font-size:16px; }
+    .qx-buy-sell { display:flex; gap:12px; }
+    .qx-buy, .qx-sell { flex:1; padding:16px 18px; border:none;
+      border-radius:12px; color:#fff; font-size:19px; font-weight:800;
+      cursor:pointer; display:flex; align-items:center;
+      justify-content:space-between; touch-action:manipulation; }
+    .qx-buy { background:#1DB954; }
+    .qx-sell { background:#E5484D; }
+    .qx-arrow { width:36px; height:36px; border-radius:50%;
+      background:rgba(255,255,255,0.25); display:flex;
+      align-items:center; justify-content:center; font-size:18px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .param-box {
       background: var(--bg-card-elevated); border: 1px solid var(--border-subtle);
@@ -4265,61 +4314,53 @@
       </div>
     </main>
 
-    <!-- 4. CHART -->
+    <!-- 4. CHART (Quotex full screen, Samran 2026-12-29:
+         sara same to same, bas pending trade nahi) -->
     <main id="view-chart" class="view">
-      <div class="card" style="padding:12px;">
-        <!-- Chart header strip (screenshot theme): flags + pair,
-             green payout, M1. Pair/timeframe selectors and the
-             payout refresh keep working exactly as before. -->
-        <div class="chart-head">
-          <div class="selector-box chart-pair-box" onclick="openPicker('chartMarket')" title="Select pair">
-            <div class="chart-pair-main">
-              <span id="chart-pair-icon"></span>
-              <span id="chart-pair-name">—</span>
-            </div>
-            <span style="color:var(--text-secondary); flex-shrink:0;">⌄</span>
+      <div class="card qx-card">
+        <div class="chart-wrap">
+          <canvas id="candleCanvas" width="720" height="760"></canvas>
+          <div class="qx-overlay">
+            <span id="chart-feed-badge" style="font-size:11px; font-weight:700; color:#8A94A6;">—</span>
+            <span id="chart-price" style="font-size:14px; font-weight:800; color:#fff; font-variant-numeric:tabular-nums;">—</span>
           </div>
-          <span id="chart-pair-payout">—</span>
-          <div class="selector-box chart-tf-box" onclick="openPicker('chartDuration')" title="Timeframe">
-            <span id="chart-tf-label">M1</span><span style="color:var(--text-secondary);">⌄</span>
-          </div>
-          <div class="selector-box chart-refresh-box" onclick="refreshPayouts()" title="Refresh payouts from the broker">↻</div>
+          <button id="chart-live-btn" type="button" onclick="_chartGoLive()">● Live</button>
         </div>
-        <div class="chart-live-row">
-          <span id="chart-feed-badge" style="font-size:11.5px; font-weight:700; color:var(--text-secondary); display:inline-block; min-width:118px; white-space:nowrap;">—</span>
-          <span id="chart-price" style="font-size:17px; font-weight:800; display:inline-block; min-width:110px; text-align:right; font-variant-numeric:tabular-nums;">—</span>
-        </div>
-        <button id="chart-signal-notice" type="button" onclick="openSignalDrawingPair()" style="display:none; width:100%; margin:0 0 8px; padding:9px 10px; border:1px solid rgba(240,185,11,.55); border-radius:10px; background:rgba(240,185,11,.12); color:var(--text-primary); font-size:12.5px; font-weight:800; text-align:left; cursor:pointer;"></button>
-        <div class="chart-wrap"><canvas id="candleCanvas" width="720" height="760"></canvas><button id="chart-live-btn" type="button" onclick="_chartGoLive()">● Live</button></div>
-        <!-- Chart manual trade (Samran 2026-12-21): Quotex jaisay
-             CALL/PUT button chart ke bilkul neeche. Amount Settings wala, expiry chart timeframe,
-             mode DEMO/REAL saaf. Ek tap = asal trade, wahi gates. -->
-        <div id="chart-manual-trade" style="margin-top:8px;">
-          <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-            <span style="font-size:11px; font-weight:800; color:var(--text-secondary);">MANUAL TRADE</span>
-            <span id="manual-mode-badge" style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px; background:var(--bg-card-elevated,#1B2230); color:var(--text-secondary);">DEMO</span>
+        <button id="chart-signal-notice" type="button" onclick="openSignalDrawingPair()" style="display:none; width:100%; margin:0; padding:9px 10px; border:none; background:rgba(240,185,11,.14); color:var(--text-primary); font-size:12.5px; font-weight:800; text-align:left; cursor:pointer;"></button>
+        <div class="qx-panel" id="chart-manual-trade">
+          <div class="qx-pair-row" onclick="openPicker('chartMarket')" title="Select pair">
+            <span id="chart-pair-icon"></span>
+            <span id="chart-pair-name">—</span>
+            <span id="chart-pair-payout">—</span>
+            <span style="color:#8A94A6;">⌄</span>
             <span style="flex:1;"></span>
-            <label style="font-size:11px; color:var(--text-secondary);">Amount $</label>
-            <button id="manual-amount-minus" type="button" aria-label="Decrease amount" onclick="stepManualAmount(-1)"
-              style="width:28px; height:28px; padding:0; border-radius:50%; border:1px solid var(--border,#232D3F); background:var(--bg-card-elevated,#1B2230); color:var(--text-primary); font-size:16px; font-weight:900; line-height:1; cursor:pointer;">−</button>
-            <input id="manual-amount" type="number" inputmode="numeric" min="1" max="100" step="1" value="1"
-              style="width:52px; padding:6px 4px; border-radius:8px; border:1px solid var(--border,#232D3F); background:var(--bg-card-elevated,#1B2230); color:var(--text-primary); font-weight:800; text-align:center;">
-            <button id="manual-amount-plus" type="button" aria-label="Increase amount" onclick="stepManualAmount(1)"
-              style="width:28px; height:28px; padding:0; border-radius:50%; border:1px solid var(--border,#232D3F); background:var(--bg-card-elevated,#1B2230); color:var(--text-primary); font-size:16px; font-weight:900; line-height:1; cursor:pointer;">+</button>
-            <span id="manual-expiry-label" style="font-size:11.5px; font-weight:700; color:var(--text-secondary);">Expiry 1 Min</span>
+            <span id="manual-mode-badge" style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px; background:#2A3348; color:#8A94A6;">DEMO</span>
+            <span class="selector-box chart-tf-box" onclick="event.stopPropagation(); openPicker('chartDuration')" title="Timeframe">
+              <span id="chart-tf-label">M1</span><span style="color:#8A94A6;">⌄</span>
+            </span>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button id="manual-call-btn" type="button" onpointerdown="manualChartTradeTap(event,'call')" onclick="manualChartTradeClick('call')"
-              style="flex:1; padding:14px 0; border:none; border-radius:12px; background:var(--green,#16C784); color:#fff; font-size:17px; font-weight:900; cursor:pointer; touch-action:manipulation;">&#9650; CALL / BUY</button>
-            <button id="manual-put-btn" type="button" onpointerdown="manualChartTradeTap(event,'put')" onclick="manualChartTradeClick('put')"
-              style="flex:1; padding:14px 0; border:none; border-radius:12px; background:var(--red,#EA3943); color:#fff; font-size:17px; font-weight:900; cursor:pointer; touch-action:manipulation;">&#9660; PUT / SELL</button>
+          <div class="qx-boxes">
+            <div class="qx-box">
+              <span class="qx-box-label">Timer</span>
+              <div class="qx-box-value" id="manual-expiry-label">00:01:00</div>
+            </div>
+            <div class="qx-box">
+              <span class="qx-box-label">Investment</span>
+              <div class="qx-invest">
+                <button id="manual-amount-minus" class="qx-step" type="button" aria-label="Decrease amount" onclick="stepManualAmount(-1)">−</button>
+                <span><input id="manual-amount" type="number" inputmode="numeric" min="1" max="100" step="1" value="1" oninput="_qxPayout()"> $</span>
+                <button id="manual-amount-plus" class="qx-step" type="button" aria-label="Increase amount" onclick="stepManualAmount(1)">+</button>
+              </div>
+            </div>
           </div>
-          <div id="manual-trade-status" style="display:none; margin-top:6px; padding:8px 10px; border-radius:10px; font-size:12.5px; font-weight:700; background:var(--bg-card-elevated,#1B2230);"></div>
+          <div class="qx-payout-row"><span>Payout</span><b id="qx-payout-value">—</b></div>
+          <div class="qx-buy-sell">
+            <button id="manual-call-btn" class="qx-buy" type="button" onpointerdown="manualChartTradeTap(event,'call')" onclick="manualChartTradeClick('call')"><span>Buy</span><span class="qx-arrow">↑</span></button>
+            <button id="manual-put-btn" class="qx-sell" type="button" onpointerdown="manualChartTradeTap(event,'put')" onclick="manualChartTradeClick('put')"><span>Sell</span><span class="qx-arrow">↓</span></button>
+          </div>
+          <div id="manual-trade-status" style="display:none; margin-top:8px; padding:8px 10px; border-radius:10px; font-size:12.5px; font-weight:700; background:#1B2230;"></div>
         </div>
-        <!-- Running trades (Samran 2026-12-24): manual trade
-             lagte hi chart ke neeche live WINNING/LOSING
-             container, screenshot jaisa. Har entry apni row. -->
-        <div id="chart-running-trades" style="display:none; margin-top:8px; padding:12px 14px; border-radius:16px; background:var(--bg-card-elevated,#1B2230);">
+        <div id="chart-running-trades" style="display:none; padding:12px 14px; background:#141D31;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:15px; font-weight:800;">Running trades</span>
             <span id="chart-running-live" style="font-size:12px; font-weight:900; color:#EA3943;">● LIVE</span>
@@ -7159,7 +7200,12 @@
         if (Number(amtBox.value) !== a) amtBox.value = a;
       }
       const expLabel = el('manual-expiry-label');
-      if (expLabel) expLabel.textContent = 'Expiry ' + (_manualTfSec() / 60) + ' Min';
+      if (expLabel) {
+        const _sec = _manualTfSec();
+        expLabel.textContent = '00:' + String(Math.floor(_sec / 60)).padStart(2, '0')
+          + ':' + String(_sec % 60).padStart(2, '0');
+      }
+      _qxPayout();
       const mt = (s && s.manual_trade) || _manualTradeLocal || {};
       if (s && s.manual_trade) _manualTradeLocal = s.manual_trade;
       const pair = _manualPair();
@@ -14372,6 +14418,7 @@
     }
     let _chartDrawGen = -1;
     async function drawCandles() {
+      _chartFitCanvas();
       /* Switch par purani slow fetch ke peeche queue nahi: nayi
          generation ki fetch foran shuru ho, purana response
          generation guard se discard ho jata hai. Usi generation
@@ -15357,6 +15404,31 @@
       }, { passive: false });
       c.addEventListener('dblclick', (e) => { e.preventDefault(); _chartGoLive(); });
     }
+    function _qxPayout() {
+      const out = document.getElementById('qx-payout-value');
+      if (!out) return;
+      const amt = Math.max(0, Number((document.getElementById(
+        'manual-amount') || {}).value) || 0);
+      const payTxt = String((document.getElementById(
+        'chart-pair-payout') || {}).textContent || '');
+      const pay = parseFloat(payTxt);
+      out.textContent = (amt > 0 && isFinite(pay))
+        ? (amt * (1 + pay / 100)).toFixed(2) + ' $' : '—';
+    }
+    function _chartFitCanvas() {
+      const c = document.getElementById('candleCanvas');
+      if (!c || !c.parentElement) return;
+      const r = c.parentElement.getBoundingClientRect();
+      if (r.width < 50 || r.height < 50) return;
+      const w = Math.round(r.width * 2), h = Math.round(r.height * 2);
+      if (Math.abs(c.width - w) > 4 || Math.abs(c.height - h) > 4) {
+        c.width = w; c.height = h;
+        _chartLastSig = '';
+        if (_chartAnim.data) _paintChartFrame(
+          _chartAnim.data, _chartAnim.display);
+      }
+    }
+    window.addEventListener('resize', _chartFitCanvas);
     function _paintChartBg(ctx, W, H) {
       /* Poora gehra dark background (2026-12-13, Samran: Quotex
          chart se compare karo) — gradient ka halka hissa khatam,
