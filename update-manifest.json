@@ -1,16 +1,16 @@
 {
- "version": "1.3.69",
- "build_id": "1798559056648-78d54712",
- "release_id": "1798559056648-78d54712",
+ "version": "1.3.70",
+ "build_id": "1798559217830-4f1817a4",
+ "release_id": "1798559217830-4f1817a4",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1160308,
+ "size_bytes": 1160316,
  "mandatory": false,
  "notes": [
-  "Trading panel alignment polish"
+  "Panel polish update"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "f04896ad908ef73e2f687d8f556e8748ac830fd712d7648afbcf130bf2fbd0e0",
-   "size": 925126,
+   "sha256": "69d8143e86c3a173f97e4b8de86b6dba4f6fed060bc5d6d07a8db72b99731e9f",
+   "size": 925134,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
