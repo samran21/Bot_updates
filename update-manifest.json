@@ -1,16 +1,16 @@
 {
- "version": "1.3.50",
- "build_id": "1798556668416-16717c08",
- "release_id": "1798556668416-16717c08",
+ "version": "1.3.51",
+ "build_id": "1798556724062-193a1486",
+ "release_id": "1798556724062-193a1486",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1081130,
+ "size_bytes": 1084534,
  "mandatory": false,
  "notes": [
-  "Full screen Quotex chart, pending trade nahi"
+  "Pending trade toggle add"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "e38616c3093cc403bd314e9005e4ff210e8e66bd47d94a2e36f3fc76ab77cf6f",
-   "size": 905586,
+   "sha256": "d91938797c39c019667ea7572a914536394ea44ae7bdf6172098c425c1137f6b",
+   "size": 908990,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   }
  ]

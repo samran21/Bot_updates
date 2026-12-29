@@ -4334,6 +4334,11 @@
             <span id="chart-pair-payout">—</span>
             <span style="color:#8A94A6;">⌄</span>
             <span style="flex:1;"></span>
+            <span style="color:#2E7CF6; font-size:12px; font-weight:800; letter-spacing:.4px;">PENDING TRADE</span>
+            <button id="qx-pending-toggle" type="button" onclick="event.stopPropagation(); _qxPendingToggle()" aria-label="Pending trade"
+              style="width:46px; height:26px; border-radius:99px; border:2px solid #2E7CF6; background:transparent; position:relative; cursor:pointer; flex-shrink:0;">
+              <span id="qx-pending-knob" style="position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#2E7CF6; transition:left .15s;"></span>
+            </button>
             <span id="manual-mode-badge" style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:99px; background:#2A3348; color:#8A94A6;">DEMO</span>
             <span class="selector-box chart-tf-box" onclick="event.stopPropagation(); openPicker('chartDuration')" title="Timeframe">
               <span id="chart-tf-label">M1</span><span style="color:#8A94A6;">⌄</span>
@@ -4341,8 +4346,9 @@
           </div>
           <div class="qx-boxes">
             <div class="qx-box">
-              <span class="qx-box-label">Timer</span>
+              <span class="qx-box-label" id="qx-timer-label">Timer</span>
               <div class="qx-box-value" id="manual-expiry-label">00:01:00</div>
+              <input id="qx-pending-time" type="time" style="display:none; background:transparent; border:none; color:#fff; font-size:17px; font-weight:700; width:100%;">
             </div>
             <div class="qx-box">
               <span class="qx-box-label">Investment</span>
@@ -7441,7 +7447,73 @@
           && Date.now() - _manualPointerTap.at < 1200) return;
       manualChartTrade(direction);
     }
+    /* Pending trade (Samran 2026-12-29): toggle ON ho to
+       Buy/Sell foran trade nahi lagata, diye gaye waqt par
+       lagata hai — Quotex pending trade jaisa. Cancel bhi
+       status row se ho jata hai. */
+    let _qxPendingOn = false;
+    let _qxPendingTimer = null;
+    let _qxPendingFiring = false;
+    function _qxPendingToggle() {
+      _qxPendingOn = !_qxPendingOn;
+      const knob = el('qx-pending-knob');
+      const tog = el('qx-pending-toggle');
+      const timeIn = el('qx-pending-time');
+      const exp = el('manual-expiry-label');
+      const lab = el('qx-timer-label');
+      if (knob) knob.style.left = _qxPendingOn ? '22px' : '2px';
+      if (tog) tog.style.background = _qxPendingOn
+        ? 'rgba(46,124,246,0.25)' : 'transparent';
+      if (timeIn && exp && lab) {
+        if (_qxPendingOn) {
+          const d = new Date(Date.now() + 60000);
+          timeIn.value = String(d.getHours()).padStart(2, '0')
+            + ':' + String(d.getMinutes()).padStart(2, '0');
+          timeIn.style.display = 'block';
+          exp.style.display = 'none';
+          lab.textContent = 'Time';
+        } else {
+          timeIn.style.display = 'none';
+          exp.style.display = 'block';
+          lab.textContent = 'Timer';
+          if (_qxPendingTimer) {
+            clearTimeout(_qxPendingTimer);
+            _qxPendingTimer = null;
+          }
+        }
+      }
+    }
+    function _qxSchedulePending(direction) {
+      const timeIn = el('qx-pending-time');
+      const strip = el('manual-trade-status');
+      const parts = String((timeIn && timeIn.value) || '')
+        .split(':').map(Number);
+      if (parts.length < 2 || parts.some(isNaN)) return false;
+      const at = new Date();
+      at.setHours(parts[0], parts[1], 0, 0);
+      if (at.getTime() <= Date.now()) at.setDate(at.getDate() + 1);
+      if (_qxPendingTimer) clearTimeout(_qxPendingTimer);
+      const pair = _manualPair();
+      const label = (pair && (pair.name || pair.id)) || '';
+      _qxPendingTimer = setTimeout(() => {
+        _qxPendingTimer = null;
+        _qxPendingFiring = true;
+        manualChartTrade(direction).finally(
+          () => { _qxPendingFiring = false; });
+      }, at.getTime() - Date.now());
+      if (strip) {
+        strip.style.display = 'block';
+        strip.textContent = 'Pending ' + direction.toUpperCase()
+          + ' ' + label + ' at ' + timeIn.value
+          + ' — tap Pending toggle OFF to cancel.';
+      }
+      return true;
+    }
     async function manualChartTrade(direction) {
+      if (_qxPendingOn && !_qxPendingFiring) {
+        _qxSchedulePending(direction);
+        return;
+      }
       const pair = _manualPair();
       if (!pair) return;
       /* Double-tap guard har button ka alag (Samran
