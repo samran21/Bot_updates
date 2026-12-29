@@ -1,23 +1,23 @@
 {
- "version": "1.3.71",
- "build_id": "1798559429042-68e9f9a5",
- "release_id": "1798559429042-68e9f9a5",
+ "version": "1.3.72",
+ "build_id": "1798563272421-590849be",
+ "release_id": "1798563272421-590849be",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1160405,
+ "size_bytes": 1160778,
  "mandatory": false,
  "notes": [
-  "SWITCH bottom border center"
+  "Feed error asal wajah screen par"
  ],
  "apk_url": "",
  "delta_files": [
   {
    "path": "feed_accounts.py",
-   "sha256": "4d8646b52839b03980dc32ef285b08c1864b10017fb11f02704bc9ba7479f248",
-   "size": 175544,
+   "sha256": "31826cf44b8d214711593d85ec78bd0e2b245f4621db84c6fe4a84135d022e10",
+   "size": 175917,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {

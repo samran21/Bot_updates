@@ -21,6 +21,7 @@ import contextvars
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import math
@@ -1436,7 +1437,14 @@ def _classify_feed_error(text):
     if "websocket" in low or "connection rejected" in low \
             or "connection lost" in low or "connection closed" in low:
         return "Feed connection lost. Reconnecting."
-    return "Feed paused. Waiting to retry."
+    # Asal wajah chhupao mat (Samran 2026-12-29): generic
+    # "paused" se pata nahi chalta masla kya hai. Chhota
+    # saaf excerpt dikhao, token jaisi value hata kar.
+    tail = re.sub(r"[A-Za-z0-9_\-]{24,}", "[hidden]",
+                  str(text or "").strip())
+    tail = re.sub(r"\s+", " ", tail)[:160]
+    return (tail + " Waiting to retry.") if tail else \
+        "Feed paused. Waiting to retry."
 
 
 def _is_dead_session_text(text):
