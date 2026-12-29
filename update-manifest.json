@@ -1,7 +1,7 @@
 {
- "version": "1.3.47",
- "build_id": "1798555648052-985f068f",
- "release_id": "1798555648052-985f068f",
+ "version": "1.3.48",
+ "build_id": "1798555786689-985f068f",
+ "release_id": "1798555786689-985f068f",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
@@ -10,7 +10,7 @@
  "size_bytes": 175544,
  "mandatory": false,
  "notes": [
-  "Sign-in block fix: sirf badli hui file"
+  "Merged OTA: pichli saari badli files ek hi update me"
  ],
  "apk_url": "",
  "delta_files": [
