@@ -1,16 +1,16 @@
 {
- "version": "1.3.73",
- "build_id": "1798565517790-3c4f23e5",
- "release_id": "1798565517790-3c4f23e5",
+ "version": "1.3.74",
+ "build_id": "1798565649724-016f54b1",
+ "release_id": "1798565649724-016f54b1",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1167061,
+ "size_bytes": 1173053,
  "mandatory": false,
  "notes": [
-  "Telegram bot signal feature"
+  "Telegram backend par"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,15 +22,21 @@
   },
   {
    "path": "index.html",
-   "sha256": "4b54704dc1ed51cf4cbf732fe06cc6d40bb643c1b6a79278c41a568145bff164",
-   "size": 931506,
+   "sha256": "7d1f80bfafbebdf9637fa9562e7362fe791d56ec68e74d27d2d63531f68adf11",
+   "size": 931395,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
    "path": "ota_update.py",
-   "sha256": "90001f85d17bd32a84da8b1804789ed6860107dace9d15a297e61132dac188aa",
-   "size": 59638,
+   "sha256": "504b8c6c49e177d86cf2b8302911e35deaa11f6ca3ec81359c7a0c7b3cac802b",
+   "size": 59804,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/ota_update.py"
+  },
+  {
+   "path": "telegram_bot.py",
+   "sha256": "cee67b96fc4b74d556841a5fa7752fd4ac52bb988234280e92f335eb47655e53",
+   "size": 5937,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/telegram_bot.py"
   }
  ]
 }

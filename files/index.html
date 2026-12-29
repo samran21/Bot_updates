@@ -13750,16 +13750,11 @@
       box.style.display = 'flex';
     }
     async function _tgSend(text) {
-      const cfg = _tgConfig();
-      if (!cfg.token || !cfg.chat) return false;
-      const r = await fetch('https://api.telegram.org/bot'
-        + cfg.token + '/sendMessage', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: cfg.chat, text: text }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!j.ok) throw new Error(j.description || 'Telegram error');
+      /* Bhejna backend ka kaam hai (Samran 2026-12-29) */
+      const r = await otaAction({ ota_action: 'telegram_test',
+        token: _tgConfig().token, chat: _tgConfig().chat,
+        auto: _tgConfig().auto }, 25000);
+      if (!r || !r.ok) throw new Error((r && r.error) || 'Telegram error');
       return true;
     }
     async function saveTelegramSettings(test) {
@@ -13827,7 +13822,8 @@
       const id = String(sig.signal_id || sig.entry_time || '');
       if (!id || id === _tgLastSignalId) return;
       _tgLastSignalId = id;
-      _tgSend(_tgSignalText(sig)).catch(() => {});
+      otaAction({ ota_action: 'telegram_signal', signal: sig },
+        25000).catch(() => {});
     }
     async function startOtaDownload() {
       const btn = document.getElementById('ota-update-now');

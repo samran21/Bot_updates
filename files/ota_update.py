@@ -1403,6 +1403,10 @@ def handle_action(data):
     if not isinstance(data, dict):
         return {"error": "Bad update request."}, 400
     action = str(data.get("ota_action") or "").strip().lower()
+    if action.startswith("telegram_"):
+        # Telegram backend par (Samran 2026-12-29)
+        import telegram_bot
+        return telegram_bot.handle_action(data)
     try:
         if action == "check":
             return check_update(
