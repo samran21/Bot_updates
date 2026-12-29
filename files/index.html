@@ -4367,6 +4367,9 @@
               </div>
             </div>
           </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:2px;">
+            <span onclick="_qxSwitchMode()" style="color:#2E7CF6; font-size:12px; font-weight:800; letter-spacing:.6px; cursor:pointer; padding:2px 6px;">SWITCH</span>
+          </div>
           <div class="qx-payout-row"><span>Payout</span><b id="qx-payout-value">—</b></div>
           <div class="qx-buy-sell">
             <button id="manual-call-btn" class="qx-buy" type="button" onpointerdown="manualChartTradeTap(event,'call')" onclick="manualChartTradeClick('call')"><span>Buy</span><span class="qx-arrow">↑</span></button>
@@ -7230,14 +7233,15 @@
           const _d = new Date(_sigEntry * 1000);
           expLabel.textContent =
             String(_d.getHours()).padStart(2, '0') + ':'
-            + String(_d.getMinutes()).padStart(2, '0') + ':'
-            + String(_d.getSeconds()).padStart(2, '0');
+            + String(_d.getMinutes()).padStart(2, '0');
           expLabel.style.color = '#F5A623';
         } else {
           const _sec = _manualTfSec();
-          expLabel.textContent = '00:'
-            + String(Math.floor(_sec / 60)).padStart(2, '0')
-            + ':' + String(_sec % 60).padStart(2, '0');
+          const _next = new Date(
+            (Math.floor(Date.now() / 1000 / _sec) + 1) * _sec * 1000);
+          expLabel.textContent =
+            String(_next.getHours()).padStart(2, '0') + ':'
+            + String(_next.getMinutes()).padStart(2, '0');
           expLabel.style.color = '';
         }
       }
@@ -15543,6 +15547,11 @@
         _chartZoomAt(frac, e.deltaY > 0 ? 1.12 : 0.89);
       }, { passive: false });
       c.addEventListener('dblclick', (e) => { e.preventDefault(); _chartGoLive(); });
+    }
+    function _qxSwitchMode() {
+      const mode = ((state.lastState && state.lastState.broker
+        && state.lastState.broker.mode) || 'DEMO').toUpperCase();
+      setAccountMode(mode === 'REAL' ? 'DEMO' : 'REAL');
     }
     function _qxPayout() {
       const out = document.getElementById('qx-payout-value');

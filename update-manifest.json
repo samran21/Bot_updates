@@ -1,16 +1,16 @@
 {
- "version": "1.3.55",
- "build_id": "1798557189678-485a8dbb",
- "release_id": "1798557189678-485a8dbb",
+ "version": "1.3.56",
+ "build_id": "1798557240180-6f990812",
+ "release_id": "1798557240180-6f990812",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1087826,
+ "size_bytes": 1088354,
  "mandatory": false,
  "notes": [
-  "Time box entry candle time"
+  "Quotex screenshot jaisa Time SWITCH Payout"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "a42d7ee1e3e8939abe7a69524618ed87dd671cbf7714167e3ef77cb144f692e2",
-   "size": 912282,
+   "sha256": "717146b4a5e72445c620de7b379d90c96bb38e2882e0cc7ef774a97ad4dbd74b",
+   "size": 912810,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   }
  ]
