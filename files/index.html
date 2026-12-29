@@ -16120,7 +16120,13 @@
       const _tfSecX = _chartTfSeconds(data.timeframe);
       const _endTimeX = allFull.length
         ? (Number(allFull[Math.max(0, _end - 1)].time) || 0) + _tfSecX : 0;
-      const _startTimeX = _endTimeX - _pastVisible * _tfSecX;
+      /* Forming candle hamesha exact center par (Samran
+         2026-12-29): candles kam hon tab bhi latest candle
+         darmiyan me, right side khaali. */
+      const _startTimeX = liveVisible && allFull.length
+        ? (Number(allFull[allFull.length - 1].time) || 0)
+          - Math.floor(_chartView.visible / 2) * _tfSecX
+        : _endTimeX - _pastVisible * _tfSecX;
       const _xForTime = t => _chartTimeX(
         Number(t) > 1e11 ? Math.floor(Number(t) / 1000) : Number(t),
         _startTimeX, _tfSecX, slot);
