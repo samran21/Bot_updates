@@ -1,16 +1,16 @@
 {
- "version": "1.3.74",
- "build_id": "1798565649724-016f54b1",
- "release_id": "1798565649724-016f54b1",
+ "version": "1.3.75",
+ "build_id": "1798566336549-81e469ee",
+ "release_id": "1798566336549-81e469ee",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1173053,
+ "size_bytes": 1173780,
  "mandatory": false,
  "notes": [
-  "Telegram backend par"
+  "Telegram backend status"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "7d1f80bfafbebdf9637fa9562e7362fe791d56ec68e74d27d2d63531f68adf11",
-   "size": 931395,
+   "sha256": "96d8dc829cdefb0e00181bbffd6e1265a44f09be6fe5778763115db4b0470d1a",
+   "size": 932122,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {

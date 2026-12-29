@@ -13722,6 +13722,8 @@
         + 'paste karo. Channel/group ki chat ID dalo '
         + '(maslan @mychannel ya -1001234567890). Signal aate hi '
         + 'message khud jayega.</div>'
+        + '<div id="tg-backend-status" style="margin-top:10px;'
+        + 'font-size:12.5px;color:#93a7c4;">Backend check ho raha hai…</div>'
         + '<input id="tg-token" type="password" placeholder="Bot token" '
         + 'value="' + escHtml(cfg.token) + '" style="width:100%;'
         + 'margin-top:14px;padding:12px;border-radius:10px;'
@@ -13748,6 +13750,19 @@
         + 'font-weight:700;cursor:pointer;">Close</button>'
         + '</div></div>';
       box.style.display = 'flex';
+      otaAction({ ota_action: 'telegram_status' }, 15000)
+        .then(r => {
+          const elx = document.getElementById('tg-backend-status');
+          if (elx) elx.textContent = (r && r.ok)
+            ? '✅ Backend chal raha hai'
+              + (r.configured ? ' — token save hai' : '')
+            : '❌ Backend jawab nahi de raha — app update karo';
+        })
+        .catch(() => {
+          const elx = document.getElementById('tg-backend-status');
+          if (elx) elx.textContent =
+            '❌ Backend jawab nahi de raha — app update karo';
+        });
     }
     async function _tgSend(text) {
       /* Bhejna backend ka kaam hai (Samran 2026-12-29) */
