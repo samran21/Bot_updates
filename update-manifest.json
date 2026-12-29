@@ -1,16 +1,16 @@
 {
- "version": "1.3.48",
- "build_id": "1798555786689-985f068f",
- "release_id": "1798555786689-985f068f",
+ "version": "1.3.49",
+ "build_id": "1798556285923-d9557d00",
+ "release_id": "1798556285923-d9557d00",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 175544,
+ "size_bytes": 1079072,
  "mandatory": false,
  "notes": [
-  "Merged OTA: pichli saari badli files ek hi update me"
+  "Chart Quotex style: rang, neela price tag, countdown pill"
  ],
  "apk_url": "",
  "delta_files": [
@@ -19,6 +19,12 @@
    "sha256": "124cd15baafed47976c453d90fa00362645bc0f2768e1b6a2d4ee2d6804f8e90",
    "size": 175544,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
+  },
+  {
+   "path": "index.html",
+   "sha256": "ee671818c4fdbfbb1c7066002ad30460134e5a63e5c637e8b7145958c061d658",
+   "size": 903528,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   }
  ]
 }

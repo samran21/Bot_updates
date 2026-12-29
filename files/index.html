@@ -15361,7 +15361,7 @@
       /* Poora gehra dark background (2026-12-13, Samran: Quotex
          chart se compare karo) — gradient ka halka hissa khatam,
          background har jagah ek jaisa dark, flash bhi nahi. */
-      ctx.fillStyle = '#0A0E1A';
+      ctx.fillStyle = '#0D1424';  /* Quotex chart bg (Samran screenshot) */
       ctx.fillRect(0, 0, W, H);
     }
     function _chartActive() {
@@ -15826,7 +15826,7 @@
           wmSize = Math.max(11 * S, wmSize * plotW * 0.92 / wmW);
           ctx.font = '800 ' + wmSize + 'px Inter, sans-serif';
         }
-        ctx.fillStyle = 'rgba(148,163,184,0.13)';
+        ctx.fillStyle = 'rgba(148,163,184,0.05)';
         ctx.fillText(wm, plotW / 2, (top + plotB) / 2);
         const tfTxt = String(data.timeframe || 'M1');
         const tfSmall = tfTxt === 'M1' ? '1m' : tfTxt;
@@ -15849,9 +15849,9 @@
       for (let gp = Math.ceil(lo / _step) * _step; gp <= hi; gp += _step) {
         const gy = Math.round(y(gp)) + 0.5;
         if (gy < top || gy > plotB) continue;
-        ctx.strokeStyle = 'rgba(148,163,184,0.10)';
+        ctx.strokeStyle = 'rgba(148,163,184,0.14)';
         ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(plotW, gy); ctx.stroke();
-        ctx.fillStyle = 'rgba(203,213,225,0.72)';
+        ctx.fillStyle = 'rgba(226,232,240,0.85)';
         ctx.textAlign = 'left';
         ctx.fillText(gp.toFixed(Math.max(dec, _stepDec)), plotW + 5 * S, gy + 3.5 * S);
       }
@@ -15881,7 +15881,7 @@
         const x = _xForTime(k.time) + (slot - bw) / 2;
         if (x + bw < 0 || x > plotW) return;
         const bull = k.close >= k.open;
-        const col = bull ? '#0ECB81' : '#F6465D';
+        const col = bull ? '#2FBF71' : '#E5484D';  /* Quotex candle rang */
         ctx.strokeStyle = col;
         ctx.fillStyle = col;
         ctx.lineWidth = Math.max(1, S * 0.7);
@@ -16038,9 +16038,11 @@
            displayClose (disp) se chalte hain, rang bhi
            disp >= open se — pill/line snap nahi karte. */
         const up = disp >= ref;
-        const tagCol = up ? '#0ECB81' : '#F6465D';
+        /* Quotex style (Samran screenshot 2026-12-29): safed
+           dashed live line, countdown gehra grey pill, price
+           neela pill — direction rang sirf candle par. */
         const ly = y(disp);
-        ctx.strokeStyle = up ? 'rgba(14,203,129,0.65)' : 'rgba(246,70,93,0.65)';
+        ctx.strokeStyle = 'rgba(226,232,240,0.55)';
         ctx.lineWidth = 1;
         ctx.setLineDash([4 * S, 4 * S]);
         ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(plotW, ly); ctx.stroke();
@@ -16052,13 +16054,18 @@
            faasla, dono ki jagah/size fixed, text box ke andar fit
            (zaroorat par font chhota), digits badlein to layout
            nahi hilta. */
-        const tagH = 17 * S, cdW = 30 * S, gapW = 3 * S;
+        const tagH = 19 * S, cdW = 32 * S, gapW = 4 * S;
         const priceW = axisW - cdW - gapW - 3 * S;
         const tagY = Math.max(top, Math.min(plotB - tagH, ly - tagH / 2));
-        ctx.fillStyle = up ? '#0AA86B' : '#D63A4E';
-        ctx.fillRect(plotW, tagY, cdW, tagH);
-        ctx.fillStyle = tagCol;
-        ctx.fillRect(plotW + cdW + gapW, tagY, priceW, tagH);
+        const _pill = (x, w, colr) => {
+          ctx.fillStyle = colr;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, tagY, w, tagH, 5 * S);
+          else ctx.rect(x, tagY, w, tagH);
+          ctx.fill();
+        };
+        _pill(plotW, cdW, '#2A3348');
+        _pill(plotW + cdW + gapW, priceW, '#2E7CF6');
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'center';
         const fitFont = (txt, boxW) => {
