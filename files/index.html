@@ -13220,24 +13220,6 @@
       } catch (err) {
         const _msg = apiErrorText(err);
         showToast(_msg);
-        /* Blocked login par bar bar tap block ko lamba karta
-           hai (Samran 2026-12-29): Sign in button 2 minute
-           band, saaf hidayat ke saath. */
-        if (/blocked|429|cloudflare|rate limit/i.test(_msg)) {
-          showOtaMessagePopup('Sign-in blocked by Quotex',
-            'Too many login tries. Wait 15 minutes, do not tap '
-            + 'Sign in again and again. Feed accounts are paused '
-            + 'automatically so the block can clear. Changing '
-            + 'network (Wi-Fi/mobile data) can also help.', false);
-          if (_btn) {
-            _btn.disabled = true;
-            if (_lbl) _lbl.textContent = 'Wait 2 minutes…';
-            setTimeout(() => {
-              _btn.disabled = false;
-              if (_lbl) _lbl.textContent = 'Sign in';
-            }, 120000);
-          }
-        }
       } finally {
         hidePassword();
         if (_btn) _btn.classList.remove('loading');

@@ -1,29 +1,29 @@
 {
- "version": "1.3.77",
- "build_id": "1798600220822-5a57d3dc",
- "release_id": "1798600220822-5a57d3dc",
+ "version": "1.3.78",
+ "build_id": "1798604264300-a0a3d5d0",
+ "release_id": "1798604264300-a0a3d5d0",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1172984,
+ "size_bytes": 1172145,
  "mandatory": false,
  "notes": [
-  "Rollback option remove"
+  "Login system pehle jaisa"
  ],
  "apk_url": "",
  "delta_files": [
   {
    "path": "feed_accounts.py",
-   "sha256": "31826cf44b8d214711593d85ec78bd0e2b245f4621db84c6fe4a84135d022e10",
-   "size": 175917,
+   "sha256": "fa423f8433be479af53e23d514c353294c0c1f98d2558806cab2c4b273c2aff0",
+   "size": 175915,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {
    "path": "index.html",
-   "sha256": "cf84a43c1ba3eff3179c8cacca9f87dc342a8769e5dd03f98a3b73e620c29c6d",
-   "size": 931326,
+   "sha256": "c858322a20c743972433ff809fbbf9e7febe95fd674daace6c152bc69f1d46de",
+   "size": 930489,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {

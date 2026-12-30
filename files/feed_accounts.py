@@ -163,11 +163,11 @@ _STALE_RECONNECT_S = 45.0
 # pool bhar ke liye rukta hai; saved-token connect (sign-in page
 # chhoota hi nahi) kabhi nahi rukta.
 _POOL_PAUSE_UNTIL = [0.0]
-_POOL_PAUSE_S = 900.0
+_POOL_PAUSE_S = 60.0
 # Fresh sign-in ek ke baad ek foran nahi: do fresh login ke
 # darmiyan kam se kam itna gap, aur jab fresh login chal raha
 # ho to warmer fetch bojh bilkul band (login pehle).
-_FRESH_LOGIN_GAP_S = 20.0
+_FRESH_LOGIN_GAP_S = 3.5
 _FRESH_LOGIN_ACTIVE = [0]
 _LAST_FRESH_LOGIN_AT = [0.0]
 
