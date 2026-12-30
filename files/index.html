@@ -7043,7 +7043,7 @@
       }
       trades.forEach(t => {
         if (_openingSendingTimedOut(t, nowMs)) {
-          rows.push('Broker did not confirm order (timed out after 4.0s)');
+          rows.push('Broker did not confirm order (timed out after 10.0s)');
         } else if (t.status === 'opening') {
           rows.push('OPENING — ' + (t.direction || '') + ' '
             + (t.asset || '') + ' $' + (t.amount || '') + '…');

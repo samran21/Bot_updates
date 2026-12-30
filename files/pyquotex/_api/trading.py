@@ -125,7 +125,7 @@ class TradingMixin:
         """
         _t_recv = time.monotonic()
         _send_wall = time.time()
-        ack_timeout = min(float(ack_timeout or 4.0), 4.0)
+        ack_timeout = min(float(ack_timeout or 10.0), 10.0)
         if self.api is None:
             return False, "API not initialized"
 
@@ -290,7 +290,7 @@ class TradingMixin:
                             pass
                     try:
                         event_data = await asyncio.wait_for(
-                            asyncio.shield(_waiter), timeout=0.8)
+                            asyncio.shield(_waiter), timeout=3.0)
                     except asyncio.TimeoutError:
                         event_data = await self._reconcile_open_trade(
                             asset, amount, direction, _send_wall)
@@ -304,8 +304,8 @@ class TradingMixin:
                                 or 0) - _rx_before
                             logger.error(
                                 "Broker did not confirm order "
-                                "(timed out after 4.0s; sent "
-                                "orders/open, rx_frames=%d in 4s, "
+                                "(timed out after 10.0s; sent "
+                                "orders/open, rx_frames=%d in 10s, "
                                 "last_rx_event=%s). "
                                 "t_broker_ack_ms=%.1f",
                                 _rx_frames,
@@ -314,8 +314,8 @@ class TradingMixin:
                                 (time.monotonic() - _t0) * 1000.0)
                             return False, (
                                 "Broker did not confirm order "
-                                "(timed out after 4.0s; sent "
-                                "orders/open, rx_frames=%d in 4s)"
+                                "(timed out after 10.0s; sent "
+                                "orders/open, rx_frames=%d in 10s)"
                                 % _rx_frames)
             elif self.api.buy_id is None:
                 _remaining = ack_timeout - (time.monotonic() - _t0)
@@ -329,13 +329,13 @@ class TradingMixin:
                     logger.error(
                         "Broker did not confirm order (timed out "
                         "after 4.0s; sent orders/open, "
-                        "rx_frames=%d in 4s). "
+                        "rx_frames=%d in 10s). "
                         "t_broker_ack_ms=%.1f", _rx_frames,
                         (time.monotonic() - _t0) * 1000.0)
                     return False, (
                         "Broker did not confirm order (timed out "
                         "after 4.0s; sent orders/open, "
-                        "rx_frames=%d in 4s)" % _rx_frames)
+                        "rx_frames=%d in 10s)" % _rx_frames)
             else:
                 event_data = {"id": self.api.buy_id}
 
@@ -500,7 +500,7 @@ class TradingMixin:
         """
         return await self._dispatch_buy(
             amount, asset, direction, duration, time_mode,
-            ack_timeout=4.0)
+            ack_timeout=10.0)
 
     async def fast_buy(
             self, amount: float, asset: str, direction: str, duration: int, time_mode: str = "TIME"
@@ -514,7 +514,7 @@ class TradingMixin:
         """
         return await self._dispatch_buy(
             amount, asset, direction, duration, time_mode,
-            ack_timeout=4.0)
+            ack_timeout=10.0)
 
     async def instant_buy(self, *args, **kwargs):
         """Zero-delay manual trade: fast_buy path, no HTTP pre-checks."""

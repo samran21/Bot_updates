@@ -1,16 +1,16 @@
 {
- "version": "1.3.84",
- "build_id": "1798605054638-200dd02b",
- "release_id": "1798605054638-200dd02b",
+ "version": "1.3.85",
+ "build_id": "1798605296912-180b63ff",
+ "release_id": "1798605296912-180b63ff",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1186431,
+ "size_bytes": 1221133,
  "mandatory": false,
  "notes": [
-  "Login fix popup retrigger"
+  "Trade confirm timeout 10s"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "c8104e761354f2853fed6362388e5e3a09267ca577195420732c20ee2db1cea7",
-   "size": 930500,
+   "sha256": "6d096832221f7aa070c9273d129ac265b5fff3b4364decb37f88d8e6fbd6d54c",
+   "size": 930501,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
@@ -31,6 +31,12 @@
    "sha256": "504b8c6c49e177d86cf2b8302911e35deaa11f6ca3ec81359c7a0c7b3cac802b",
    "size": 59804,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/ota_update.py"
+  },
+  {
+   "path": "pyquotex/_api/trading.py",
+   "sha256": "0f508531f1165d7aa5a40ff5419922d3ff320fbb014d7f62287a0bfdbd41c5b3",
+   "size": 34701,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/_api/trading.py"
   },
   {
    "path": "pyquotex/network/login.py",
