@@ -13222,10 +13222,8 @@
         showToast(_msg);
       } finally {
         hidePassword();
-        if (_btn) _btn.classList.remove('loading');
-        if (_btn && !_btn.disabled) {
-          if (_lbl) _lbl.textContent = 'Sign in';
-        }
+        if (_btn) { _btn.classList.remove('loading'); _btn.disabled = false; }
+        if (_lbl) _lbl.textContent = 'Sign in';
       }
     }
 

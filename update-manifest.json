@@ -1,16 +1,16 @@
 {
- "version": "1.3.81",
- "build_id": "1798604701862-49fc8e39",
- "release_id": "1798604701862-49fc8e39",
+ "version": "1.3.82",
+ "build_id": "1798604905878-6cb16462",
+ "release_id": "1798604905878-6cb16462",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1172185,
+ "size_bytes": 1172162,
  "mandatory": false,
  "notes": [
-  "Naya chart wapas login original"
+  "Sign in button stuck fix"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "4d63189bc1bb7bd6d3a2470148856460cc1cd37ea89f26635cb6909bef42df5d",
-   "size": 930531,
+   "sha256": "987069c2f14410500ca730ee6ca2e6b05a787f350465a05f64263bdc7e63c224",
+   "size": 930508,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
