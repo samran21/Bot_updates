@@ -1,16 +1,16 @@
 {
- "version": "1.3.80",
- "build_id": "1798604492780-b1a8857f",
- "release_id": "1798604492780-b1a8857f",
+ "version": "1.3.81",
+ "build_id": "1798604701862-49fc8e39",
+ "release_id": "1798604701862-49fc8e39",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1172175,
+ "size_bytes": 1172185,
  "mandatory": false,
  "notes": [
-  "Login backend frontend original"
+  "Naya chart wapas login original"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "b73ba621c949efac07030c63579f1cc027401e632485c417852a517aeff6bfc9",
-   "size": 930521,
+   "sha256": "4d63189bc1bb7bd6d3a2470148856460cc1cd37ea89f26635cb6909bef42df5d",
+   "size": 930531,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
