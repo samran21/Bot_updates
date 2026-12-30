@@ -7635,18 +7635,20 @@
       }
       const pair = _manualPair();
       if (!pair) return;
+      let _tapMarker = null;
       try {
         const _px = parseFloat(String((el('chart-price') || {})
           .textContent || '').replace(/[^0-9.]/g, ''));
         const _amt = Number((el('manual-amount') || {}).value) || 0;
         if (isFinite(_px) && _px > 0) {
-          _qxTapMarkers.push({
+          _tapMarker = {
             asset: pair.id || pair.name || '',
             direction: direction === 'call' ? 'CALL' : 'PUT',
             price: _px, amount: _amt,
             entry_time: Date.now() / 1000,
             duration_sec: _manualTfSec(),
-          });
+          };
+          _qxTapMarkers.push(_tapMarker);
           _qxTapMarkers = _qxTapMarkers.slice(-6);
           _chartLastSig = '';
           if (_chartAnim.data) _paintChartFrame(
@@ -7712,9 +7714,21 @@
         const res = await _tradePromise;
         console.log('tap_to_broker_ack_ms', Math.round(performance.now() - _dispatchT0));
         if (res && res.manual_trade) _manualTradeLocal = res.manual_trade;
+        /* Trade na lage to nishan hatao (Samran 2026-12-30) */
+        const _mt = (res && res.manual_trade) || {};
+        const _ok = res && res.ok !== false && !_mt.error
+          && _mt.status !== 'refused';
+        if (!_ok && _tapMarker) {
+          _qxTapMarkers = _qxTapMarkers.filter(m => m !== _tapMarker);
+          _chartLastSig = '';
+        }
       } catch (e) {
         const _isAbort = e && (e.name === 'AbortError'
           || /abort|timeout/i.test(String(e.message || e)));
+        if (_tapMarker) {
+          _qxTapMarkers = _qxTapMarkers.filter(m => m !== _tapMarker);
+          _chartLastSig = '';
+        }
         if (!_isAbort) {
           const cur = _manualTradeLocal || {};
           const list = Array.isArray(cur.trades) ? cur.trades.slice() : [];
