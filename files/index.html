@@ -13202,7 +13202,7 @@
       if (_lbl) _lbl.textContent = 'Signing in…';
       showToast('Signing in to Quotex…');
       try {
-        const res = await apiPost('/api/broker/login', { email, password, demo: _loginDemo });
+        const res = await apiPost('/api/broker/login', { email, password, demo: _loginDemo }, 90000);
         showToast('Signed in to Quotex (' + (res.mode || 'DEMO') + ') — tap Start trading');
         /* Remember me: store only the email (never the password).
            Unchecked forgets it. Storage failing must never break

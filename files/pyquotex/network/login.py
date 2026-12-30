@@ -271,9 +271,13 @@ class Login(Browser):
 
         if self.response is not None and self.response.status_code >= 400:
             return False, self._failure()
-        required_keep_code = self.get_soup().find("input", {"name": "keep_code"})
+        try:
+            _soup = self.get_soup()
+        except Exception:
+            return False, self._failure()
+        required_keep_code = _soup.find("input", {"name": "keep_code"})
         if required_keep_code:
-            auth_body = self.get_soup().find("main", {"class": "auth__body"})
+            auth_body = _soup.find("main", {"class": "auth__body"})
             input_message = (
                 f'{auth_body.find("p").text}: '
                 if auth_body and auth_body.find("p")
@@ -340,4 +344,9 @@ class Login(Browser):
             }
             return await self._post(data)
         except Exception as exc:
+            msg = str(exc)
+            if msg.startswith(("otp_required", "captcha_required",
+                               "blocked", "rate_limited",
+                               "auth_failed", "login_rejected")):
+                return False, msg
             return False, f"Login request error on {self.api.host}: {exc}"

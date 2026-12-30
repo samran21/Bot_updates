@@ -1,16 +1,16 @@
 {
- "version": "1.3.82",
- "build_id": "1798604905878-6cb16462",
- "release_id": "1798604905878-6cb16462",
+ "version": "1.3.83",
+ "build_id": "1798605010481-191d93a3",
+ "release_id": "1798605010481-191d93a3",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1172162,
+ "size_bytes": 1186446,
  "mandatory": false,
  "notes": [
-  "Sign in button stuck fix"
+  "Login code bugs fix"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "987069c2f14410500ca730ee6ca2e6b05a787f350465a05f64263bdc7e63c224",
-   "size": 930508,
+   "sha256": "7dad290829ea4632ce38bbbd1ad878b8845e707d84b1d5d718a1154907e2d3b2",
+   "size": 930515,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
@@ -31,6 +31,12 @@
    "sha256": "504b8c6c49e177d86cf2b8302911e35deaa11f6ca3ec81359c7a0c7b3cac802b",
    "size": 59804,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/ota_update.py"
+  },
+  {
+   "path": "pyquotex/network/login.py",
+   "sha256": "5bbed8e77477f0bf26325f30c17ea13eb0f01f627e3659bacbd2eb9f4a0f51f0",
+   "size": 14277,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/network/login.py"
   },
   {
    "path": "telegram_bot.py",
