@@ -1,16 +1,16 @@
 {
- "version": "1.3.86",
- "build_id": "1798605443541-cf579f8a",
- "release_id": "1798605443541-cf579f8a",
+ "version": "1.3.87",
+ "build_id": "1798605631254-edc7d848",
+ "release_id": "1798605631254-edc7d848",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1221113,
+ "size_bytes": 1321610,
  "mandatory": false,
  "notes": [
-  "Popup hamesha aaye fix"
+  "Trade ack pehchan fix"
  ],
  "apk_url": "",
  "delta_files": [
@@ -37,6 +37,12 @@
    "sha256": "0f508531f1165d7aa5a40ff5419922d3ff320fbb014d7f62287a0bfdbd41c5b3",
    "size": 34701,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/_api/trading.py"
+  },
+  {
+   "path": "pyquotex/api.py",
+   "sha256": "b4e6f598c19c774ae9ca2263d836c6bb84d4e4b1125f9cbc367c8b2ec579dcbc",
+   "size": 100497,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/api.py"
   },
   {
    "path": "pyquotex/network/login.py",

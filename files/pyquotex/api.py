@@ -481,9 +481,11 @@ class QuotexAPI:
                     if str(getattr(fut, "_stratex_request_id", "")) \
                             == str(req):
                         return fut
-                # Ack names a request we are not waiting for: it is
-                # another order's ack. FIFO-confirming the oldest
-                # waiter with it confirms the wrong trade.
+                # Sirf ek waiter ho to ye usi ka ack hai, chahe
+                # broker requestId doosri shakal me bheje
+                # (Samran 2026-12-30: ack aa kar bhi timeout).
+                if len(live) == 1:
+                    return live[0]
                 return None
             o_asset = str(order.get("asset")
                           or order.get("symbol") or "")
@@ -535,8 +537,8 @@ class QuotexAPI:
                                     _opened < _created_wall - 10:
                                 continue  # purani trade, ack nahi
                     return fut
-                # Identifying metadata present but matched nobody:
-                # not our ack — never fall back to FIFO oldest.
+                if len(live) == 1 and not strict_match:
+                    return live[0]
                 return None
             elif strict_match:
                 return None
