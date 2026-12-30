@@ -1,16 +1,16 @@
 {
- "version": "1.3.79",
- "build_id": "1798604300505-c18d0ac6",
- "release_id": "1798604300505-c18d0ac6",
+ "version": "1.3.80",
+ "build_id": "1798604492780-b1a8857f",
+ "release_id": "1798604492780-b1a8857f",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1172143,
+ "size_bytes": 1172175,
  "mandatory": false,
  "notes": [
-  "Original APK login system wapas"
+  "Login backend frontend original"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "c858322a20c743972433ff809fbbf9e7febe95fd674daace6c152bc69f1d46de",
-   "size": 930489,
+   "sha256": "b73ba621c949efac07030c63579f1cc027401e632485c417852a517aeff6bfc9",
+   "size": 930521,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
