@@ -16316,6 +16316,18 @@
           hi = Math.max(hi, forming.open, forming.high, disp);
         }
       }
+      /* Glitch candle scale na bigaade (Samran 2026-12-30):
+         ek ghalat high/low poora chart simta deta tha. */
+      try {
+        const _closes = all.map(k => Number(k.close))
+          .filter(v => isFinite(v) && v > 0).sort((a, b) => a - b);
+        if (_closes.length >= 5) {
+          const _med = _closes[Math.floor(_closes.length / 2)];
+          hi = Math.min(hi, _med * 1.5);
+          lo = Math.max(lo, _med * 0.5);
+          if (!(hi > lo)) { hi = _med * 1.01; lo = _med * 0.99; }
+        }
+      } catch (e) { /* scale waisa hi */ }
       const _entryLines = (typeof chartEntryLines === 'function')
         ? chartEntryLines((state.lastState && state.lastState.manual_trade)
               || _manualTradeLocal,

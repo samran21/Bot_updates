@@ -1,16 +1,16 @@
 {
- "version": "1.3.89",
- "build_id": "1798606044507-e39feb18",
- "release_id": "1798606044507-e39feb18",
+ "version": "1.3.90",
+ "build_id": "1798606093914-1c9c8b2c",
+ "release_id": "1798606093914-1c9c8b2c",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1322170,
+ "size_bytes": 1322724,
  "mandatory": false,
  "notes": [
-  "Fail trade nishan hatao"
+  "Chart scale glitch fix"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "7c1dfe1fc81d7a0e8806efd9f1025b62dcd4370b3f427200c117efb7f032ff23",
-   "size": 931041,
+   "sha256": "fe9b61bb3a92734c41ff6bec71fbdf01cbe72ba7e08a048df6538a23b9bd2dea",
+   "size": 931595,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
