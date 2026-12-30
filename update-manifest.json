@@ -1,7 +1,7 @@
 {
- "version": "1.3.92",
- "build_id": "1798607323288-22e6c038",
- "release_id": "1798607323288-22e6c038",
+ "version": "1.3.93",
+ "build_id": "1798607891800-f8e6b58a",
+ "release_id": "1798607891800-f8e6b58a",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
@@ -10,13 +10,13 @@
  "size_bytes": 1322720,
  "mandatory": false,
  "notes": [
-  "Feed account login fix"
+  "Chart tick reconnect tez"
  ],
  "apk_url": "",
  "delta_files": [
   {
    "path": "feed_accounts.py",
-   "sha256": "69f77db8e783055eaa750863e471412f957b4f77dc847b59dd0f913f34df044d",
+   "sha256": "de4236ca925a9ebe017113b15d353a540a41f372bc0745b6e044426eabd91bea",
    "size": 175909,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },

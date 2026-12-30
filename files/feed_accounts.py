@@ -149,7 +149,7 @@ _LOGIN_LOCK = threading.Lock()
 # se zyada le sakta hai; beech me cancel karna retry storm
 # banata tha), watchdog us se pehle worker na mare.
 _STUCK_AFTER_S = 30.0
-_CONNECT_TIMEOUT_S = 25.0
+_CONNECT_TIMEOUT_S = 12.0
 _OTP_TIMEOUT_S = 180.0
 _MIRROR_HOSTS = ("qxbroker.com", "market-qx.info", "quotex.io",
                  "market-qx.pro", "quotex.com")
