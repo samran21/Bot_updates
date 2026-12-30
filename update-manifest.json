@@ -1,23 +1,23 @@
 {
- "version": "1.3.90",
- "build_id": "1798606093914-1c9c8b2c",
- "release_id": "1798606093914-1c9c8b2c",
+ "version": "1.3.91",
+ "build_id": "1798606188097-c3d47e3a",
+ "release_id": "1798606188097-c3d47e3a",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1322724,
+ "size_bytes": 1322721,
  "mandatory": false,
  "notes": [
-  "Chart scale glitch fix"
+  "Tick har second fix"
  ],
  "apk_url": "",
  "delta_files": [
   {
    "path": "feed_accounts.py",
-   "sha256": "a79d8e5bb3e99a6d67d6dc2e79473996c45a4c0a1599b165428b4300d3a5d7f1",
-   "size": 175913,
+   "sha256": "beb0f29d0d9ca6c3d73678496b24f2d5ae8f70340ffeb98f0d578664a19f86a2",
+   "size": 175910,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {

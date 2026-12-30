@@ -156,7 +156,7 @@ _MIRROR_HOSTS = ("qxbroker.com", "market-qx.info", "quotex.io",
 # A stream with no fresh tick this long is dead even if poll()
 # keeps returning an old state without raising: reconnect the
 # client instead of sitting 'stale' forever.
-_STALE_RECONNECT_S = 45.0
+_STALE_RECONNECT_S = 20.0
 # Pool rate-limit pause: ek account 429/block par ho to doosre
 # account ka fresh login usi waqt sign-in page par ja kar block
 # ko aur lamba karta hai (board check 2026-12-28). Fresh login
@@ -3828,14 +3828,14 @@ async def _worker_async(row, stop, worker):
                     # reconnect the whole client (saved session,
                     # no sign-in page) instead of sitting stale.
                     raise RuntimeError("feed tick stale, reconnecting")
-                elif now - last_fresh_at > 10.0:
+                elif now - last_fresh_at > 3.0:
                     worker["status"] = "stale"
                 if publish_tick(asset, state, account_id):
                     worker["last_tick_at"] = state.get("lastTickArrivalAt") or state.get("lastTickAt")
                 # Wedged stream: rebuild it (no relogin) at most
                 # every 15s so recovery is fast without a login storm.
-                if (now - last_fresh_at > 15.0
-                        and now - last_stream_reset >= 15.0):
+                if (now - last_fresh_at > 5.0
+                        and now - last_stream_reset >= 5.0):
                     last_stream_reset = now
                     stream = TickStream(client, asset)
                     # last_fresh_at deliberately NOT reset here:
