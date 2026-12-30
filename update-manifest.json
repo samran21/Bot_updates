@@ -1,16 +1,16 @@
 {
- "version": "1.3.76",
- "build_id": "1798566506647-71fe2fbc",
- "release_id": "1798566506647-71fe2fbc",
+ "version": "1.3.77",
+ "build_id": "1798600220822-5a57d3dc",
+ "release_id": "1798600220822-5a57d3dc",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1174089,
+ "size_bytes": 1172984,
  "mandatory": false,
  "notes": [
-  "Telegram popup fix"
+  "Rollback option remove"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "5218d7e58493f09a73007e71e072810274d4a5f3d12a5608f8f8ee8044d6d797",
-   "size": 932431,
+   "sha256": "cf84a43c1ba3eff3179c8cacca9f87dc342a8769e5dd03f98a3b73e620c29c6d",
+   "size": 931326,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
