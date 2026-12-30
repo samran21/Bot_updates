@@ -163,7 +163,7 @@ _STALE_RECONNECT_S = 20.0
 # pool bhar ke liye rukta hai; saved-token connect (sign-in page
 # chhoota hi nahi) kabhi nahi rukta.
 _POOL_PAUSE_UNTIL = [0.0]
-_POOL_PAUSE_S = 30.0
+_POOL_PAUSE_S = 5.0
 # Fresh sign-in ek ke baad ek foran nahi: do fresh login ke
 # darmiyan kam se kam itna gap, aur jab fresh login chal raha
 # ho to warmer fetch bojh bilkul band (login pehle).
@@ -1532,7 +1532,7 @@ def _note_pool_rate_limit(text, seconds=None):
             wait = 0.0
         if not math.isfinite(wait):
             wait = 60.0 if wait > 0 else 0.0
-        wait = min(60.0, max(_POOL_PAUSE_S, wait))
+        wait = min(10.0, max(_POOL_PAUSE_S, wait))
         _POOL_PAUSE_UNTIL[0] = max(_POOL_PAUSE_UNTIL[0],
                                    time.time() + wait)
         try:
