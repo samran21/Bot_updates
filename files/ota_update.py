@@ -760,7 +760,7 @@ def check_update(manifest_url=None, _hops=0, force=False):
         repo = _github_repo_from_url(url)
         now = time.time()
         if repo and (force
-                     or now - _LAST_API_VERIFY[0] >= 90):
+                     or now - _LAST_API_VERIFY[0] >= 30):
             _LAST_API_VERIFY[0] = now
             try:
                 fresh = _fetch_manifest_via_github_api(repo)

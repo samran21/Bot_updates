@@ -13616,7 +13616,7 @@
       }
       try {
         const info = await otaAction(
-          { ota_action: 'check', manual: !!manual }, 12000);
+          { ota_action: 'check', manual: !!manual }, 30000);
         if (info.current_version) {
           /* Dono version match (Samran 2026-12-29): Version
              row aur Check for updates ek hi number dikhayen,
@@ -13630,8 +13630,7 @@
         /* Notification hamesha: snooze ho ya popup aaye,
            Notifications me "Update available" rahega. */
         noteOtaUpdateNotification(info);
-        const snoozed = !manual && !!info.snoozed
-          && !info.mandatory;
+        const snoozed = false; /* popup hamesha (Samran) */
         if ((info.update_available || info.full_update_required)
             && !snoozed && !silent) {
           showOtaPopup(info);

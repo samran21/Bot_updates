@@ -1,16 +1,16 @@
 {
- "version": "1.3.85",
- "build_id": "1798605296912-180b63ff",
- "release_id": "1798605296912-180b63ff",
+ "version": "1.3.86",
+ "build_id": "1798605443541-cf579f8a",
+ "release_id": "1798605443541-cf579f8a",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1221133,
+ "size_bytes": 1221113,
  "mandatory": false,
  "notes": [
-  "Trade confirm timeout 10s"
+  "Popup hamesha aaye fix"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,13 +22,13 @@
   },
   {
    "path": "index.html",
-   "sha256": "6d096832221f7aa070c9273d129ac265b5fff3b4364decb37f88d8e6fbd6d54c",
-   "size": 930501,
+   "sha256": "ac456919f89ffdb3fb0bcc99805f99c80fab1081e3055520897f7146eaf017c7",
+   "size": 930481,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
    "path": "ota_update.py",
-   "sha256": "504b8c6c49e177d86cf2b8302911e35deaa11f6ca3ec81359c7a0c7b3cac802b",
+   "sha256": "fa3ff0e84195d55a8d3e048aa41729c1c3e92bed33ed85548aeabe26b317917f",
    "size": 59804,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/ota_update.py"
   },
