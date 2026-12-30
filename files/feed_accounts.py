@@ -3501,10 +3501,26 @@ def install_primary_gate():
         _GATE_INSTALLED = True
         return True
 
+    _main_backup_sub = {}
     async def _gated_poll_tick_stream(client, asset, candles=None):
         state = await original(client, asset, candles)
         feed = feed_tick_fresh(asset)
         if feed is None:
+            # Feed down (Samran 2026-12-30): main account backup
+            # chart pair subscribe kare taake tick aaye, signal
+            # aur trade pehle hi main backup par hain.
+            try:
+                now = time.time()
+                if now - _main_backup_sub.get(asset, 0) > 10:
+                    _main_backup_sub[asset] = now
+                    api = getattr(client, "api", client)
+                    sub = getattr(api, "subscribe_realtime_candle", None)
+                    if callable(sub):
+                        r = sub(asset, 60)
+                        if asyncio.iscoroutine(r):
+                            await asyncio.wait_for(r, timeout=3)
+            except Exception:
+                pass
             return state  # feed stale: main backup tick stands
         main_server = _sec((state or {}).get("lastTickAt"))
         feed_server = _sec(feed.get("lastTickAt"))

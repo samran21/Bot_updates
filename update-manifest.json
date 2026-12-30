@@ -1,23 +1,23 @@
 {
- "version": "1.3.93",
- "build_id": "1798607891800-f8e6b58a",
- "release_id": "1798607891800-f8e6b58a",
+ "version": "1.3.94",
+ "build_id": "1798609339509-af7c3a7f",
+ "release_id": "1798609339509-af7c3a7f",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1322720,
+ "size_bytes": 1323472,
  "mandatory": false,
  "notes": [
-  "Chart tick reconnect tez"
+  "Main account backup chart signal"
  ],
  "apk_url": "",
  "delta_files": [
   {
    "path": "feed_accounts.py",
-   "sha256": "de4236ca925a9ebe017113b15d353a540a41f372bc0745b6e044426eabd91bea",
-   "size": 175909,
+   "sha256": "08e305edc2ae510c7e689e05fe4cfe971d0c0b1ce2d5206b7f6f4a5c751b7ac5",
+   "size": 176661,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {
