@@ -1,7 +1,7 @@
 {
- "version": "1.3.87",
- "build_id": "1798605631254-edc7d848",
- "release_id": "1798605631254-edc7d848",
+ "version": "1.3.88",
+ "build_id": "1798605784236-36e1348b",
+ "release_id": "1798605784236-36e1348b",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
@@ -10,7 +10,7 @@
  "size_bytes": 1321610,
  "mandatory": false,
  "notes": [
-  "Trade ack pehchan fix"
+  "Popup retrigger trade fix"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,7 +22,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "ac456919f89ffdb3fb0bcc99805f99c80fab1081e3055520897f7146eaf017c7",
+   "sha256": "b753c74f9dbf3de0a5b9ad27ffc74dc18da13175abb1a8603a4534b0a6091751",
    "size": 930481,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
