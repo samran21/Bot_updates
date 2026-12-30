@@ -1,23 +1,23 @@
 {
- "version": "1.3.78",
- "build_id": "1798604264300-a0a3d5d0",
- "release_id": "1798604264300-a0a3d5d0",
+ "version": "1.3.79",
+ "build_id": "1798604300505-c18d0ac6",
+ "release_id": "1798604300505-c18d0ac6",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1172145,
+ "size_bytes": 1172143,
  "mandatory": false,
  "notes": [
-  "Login system pehle jaisa"
+  "Original APK login system wapas"
  ],
  "apk_url": "",
  "delta_files": [
   {
    "path": "feed_accounts.py",
-   "sha256": "fa423f8433be479af53e23d514c353294c0c1f98d2558806cab2c4b273c2aff0",
-   "size": 175915,
+   "sha256": "a79d8e5bb3e99a6d67d6dc2e79473996c45a4c0a1599b165428b4300d3a5d7f1",
+   "size": 175913,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {

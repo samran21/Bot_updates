@@ -37,7 +37,7 @@ _BACKOFF_START_S = 30.0
 # Rate limit par ab lambi khamoshi hai (300/600/900s), screen
 # par countdown dikhta hai, aur tab tak chart+signal main
 # backup se chalte hain. Saved-token connect is se nahi rukta.
-_BACKOFF_MAX_S = 900.0
+_BACKOFF_MAX_S = 60.0
 # Fast fetching (Samran 2026-12-29: 1 sec me 50-100 tick ya
 # jitne zyada possible): poll ceiling 4/sec se 100/sec.
 # Asal tick broker jitne bhejega utne hi aayenge, nakli tick
@@ -163,7 +163,7 @@ _STALE_RECONNECT_S = 45.0
 # pool bhar ke liye rukta hai; saved-token connect (sign-in page
 # chhoota hi nahi) kabhi nahi rukta.
 _POOL_PAUSE_UNTIL = [0.0]
-_POOL_PAUSE_S = 60.0
+_POOL_PAUSE_S = 30.0
 # Fresh sign-in ek ke baad ek foran nahi: do fresh login ke
 # darmiyan kam se kam itna gap, aur jab fresh login chal raha
 # ho to warmer fetch bojh bilkul band (login pehle).
@@ -1532,7 +1532,7 @@ def _note_pool_rate_limit(text, seconds=None):
             wait = 0.0
         if not math.isfinite(wait):
             wait = 60.0 if wait > 0 else 0.0
-        wait = min(900.0, max(_POOL_PAUSE_S, wait))
+        wait = min(60.0, max(_POOL_PAUSE_S, wait))
         _POOL_PAUSE_UNTIL[0] = max(_POOL_PAUSE_UNTIL[0],
                                    time.time() + wait)
         try:
@@ -1557,7 +1557,7 @@ def _fresh_login_pause_until():
     if not math.isfinite(until):
         until = 0.0
     # A corrupt/far-future stamp must not pause logins forever.
-    return min(900.0, max(0.0, until - time.time()))
+    return min(60.0, max(0.0, until - time.time()))
 
 
 def _session_file():
@@ -3572,7 +3572,7 @@ def _backoff_for_error(text, attempt):
         # zyada se zyada 15 minute khamoshi — sign-in page
         # ko saans milegi aur block khud khatam hoga.
         # Saved-token connect is se nahi rukta.
-        return min(300.0 * (2 ** attempt), _BACKOFF_MAX_S)
+        return 3.0  # original APK jaisa: foran agla mirror
     return min(5.0 * (2 ** min(attempt, 4)), 60.0)
 
 
