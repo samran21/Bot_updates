@@ -13956,7 +13956,7 @@
       _otaLastResumeCheck = Date.now();
       checkOtaUpdate(false);
     });
-    setInterval(function () { checkOtaUpdate(false); }, 15000);
+    setInterval(function () { checkOtaUpdate(false); }, 3000);
 
     /* Session isolation (2026-12-29): logout/account switch
        par purani session ka saara local data saaf — chart

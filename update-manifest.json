@@ -1,16 +1,16 @@
 {
- "version": "1.4.03",
- "build_id": "1798695269302-3f1569f5",
- "release_id": "1798695269302-3f1569f5",
+ "version": "1.4.04",
+ "build_id": "1798695324347-26971e0c",
+ "release_id": "1798695324347-26971e0c",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1464208,
+ "size_bytes": 1464207,
  "mandatory": false,
  "notes": [
-  "Update check tez"
+  "Instant popup zero latency"
  ],
  "apk_url": "",
  "delta_files": [
@@ -28,8 +28,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "9fa9104be4f563234e411bf68cf098e570398594fb3f0c19f908c545878e4df2",
-   "size": 934343,
+   "sha256": "29db912a62e75c374916f1c447ff4ba59813257778d32b63f98499b5e12e8621",
+   "size": 934342,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
