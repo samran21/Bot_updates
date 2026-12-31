@@ -1,16 +1,16 @@
 {
- "version": "1.4.01",
- "build_id": "1798694904187-c0cad92c",
- "release_id": "1798694904187-c0cad92c",
+ "version": "1.4.02",
+ "build_id": "1798695155583-cc2b6d29",
+ "release_id": "1798695155583-cc2b6d29",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1464183,
+ "size_bytes": 1464208,
  "mandatory": false,
  "notes": [
-  "Naya code purane par overwrite"
+  "Single domain force"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "feed_accounts.py",
-   "sha256": "ceeb187d715881732aa509d3364909009f9ea4fdc79d10ca47e9fc8bd3ae117d",
-   "size": 192795,
+   "sha256": "9e0a294b61f94bd1b5cf47dd4d4196750e8623a435045c4afb7e202f832c3b4b",
+   "size": 192820,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {
