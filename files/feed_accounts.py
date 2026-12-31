@@ -151,8 +151,7 @@ _LOGIN_LOCK = threading.Lock()
 _STUCK_AFTER_S = 60.0
 _CONNECT_TIMEOUT_S = 40.0
 _OTP_TIMEOUT_S = 180.0
-_MIRROR_HOSTS = ("qxbroker.com", "market-qx.info", "quotex.io",
-                 "market-qx.pro", "quotex.com")
+_MIRROR_HOSTS = ("qxbroker.com",)
 # A stream with no fresh tick this long is dead even if poll()
 # keeps returning an old state without raising: reconnect the
 # client instead of sitting 'stale' forever.
@@ -4201,7 +4200,7 @@ async def _worker_async(row, stop, worker):
                 host_rot += 1
             _msg = _classify_feed_error(text)
             if is_waf_block and host_rot >= len(_MIRROR_HOSTS):
-                _msg = ("All mirror hosts blocked on this IP. "
+                _msg = (f"Sign-in blocked on {_mirror_host(row, 0)}. "
                         "Use SSID/Cookies or Proxy.")
             _status = _status_for_error(text)
             _set_status(worker, _status, _msg)

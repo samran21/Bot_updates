@@ -15,10 +15,6 @@ from typing import Any
 
 DEFAULT_HOST_FALLBACKS: tuple[str, ...] = (
     "qxbroker.com",
-    "market-qx.info",
-    "quotex.io",
-    "market-qx.pro",
-    "quotex.com",
 )
 
 

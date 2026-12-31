@@ -189,7 +189,7 @@ class Browser:
             raise RuntimeError(
                 f"HTTP {self.response.status_code}: blocked by Cloudflare "
                 f"challenge at {self.response.url}. Use a per-account proxy, "
-                "switch mirror host (qxbroker.com / qxbroker.io), or seed session.json."
+                "wait to retry, or seed session.json with SSID/Cookies."
             )
         raise RuntimeError(
             f"HTTP {self.response.status_code}: "

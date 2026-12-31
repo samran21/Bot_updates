@@ -3,8 +3,7 @@
 Key reliability & stealth protections:
 - Unique per-account session file (`PYQUOTEX_SESSION_FILE`) + per-account spoofed
   browser TLS/header profile (`PYQUOTEX_BROWSER_PROFILE`) + per-account proxy.
-- Automatic Quotex mirror host rotation (`qxbroker.com`, `quotex.com`, `qxbroker.io`,
-  `quotex.io`) and profile rotation on Cloudflare / login-page blocks.
+- Single main Quotex host (`qxbroker.com`) with shared rate-limit cooldown.
 - Optional `session_only` mode so workers connect directly via cached/imported SSID
   without ever touching the Cloudflare-protected `/sign-in/` page.
 - Staggered startup + paced asset subscriptions to avoid anti-flood feed throttling.

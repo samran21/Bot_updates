@@ -156,12 +156,12 @@ def host() -> str:
     """Get the broker host configured in settings/config.ini."""
     path = _resolve_config_path()
     if not path.exists():
-        return "quotex.com"
+        return "qxbroker.com"
     parser = _read_config(path)
-    host_value = parser.get("settings", "host", fallback="quotex.com").strip()
+    host_value = parser.get("settings", "host", fallback="qxbroker.com").strip()
     # Hostname only: reject scheme/path/port injection from config.
     if not re.fullmatch(r"[A-Za-z0-9.-]+", host_value or ""):
-        return "quotex.com"
+        return "qxbroker.com"
     return host_value
 
 
