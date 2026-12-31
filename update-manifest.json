@@ -1,16 +1,16 @@
 {
- "version": "1.4.06",
- "build_id": "1798699120563-580b4135",
- "release_id": "1798699120563-580b4135",
+ "version": "1.4.07",
+ "build_id": "1798699456837-62a91d89",
+ "release_id": "1798699456837-62a91d89",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1484278,
+ "size_bytes": 1484243,
  "mandatory": false,
  "notes": [
-  "Popup retrigger quotex.com"
+  "Sirf quotex.com sakhti se"
  ],
  "apk_url": "",
  "delta_files": [
@@ -58,8 +58,8 @@
   },
   {
    "path": "pyquotex/config.py",
-   "sha256": "cbbf43d7b76c74f0c7f3b05cb6a2690f7247071ea735afca95b0215c0d5805ae",
-   "size": 7434,
+   "sha256": "205494c4522cb2da6f72cbf5ce7b85f1fdca87ed8a77cec4eb22064ac81e4ee3",
+   "size": 7399,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/config.py"
   },
   {

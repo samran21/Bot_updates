@@ -160,9 +160,8 @@ def host() -> str:
     parser = _read_config(path)
     host_value = parser.get("settings", "host", fallback="quotex.com").strip()
     # Hostname only: reject scheme/path/port injection from config.
-    if not re.fullmatch(r"[A-Za-z0-9.-]+", host_value or ""):
-        return "quotex.com"
-    return host_value
+    # Sirf quotex.com (Samran 2026-12-31, sakhti se)
+    return "quotex.com"
 
 
 def resource_path(relative_path: str | Path) -> Path:
