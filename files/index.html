@@ -16785,8 +16785,8 @@
     function chartBadgeView(prev, gapWaiting, source, tickAgeMs, hasLive, nowMs) {
       const prevState = prev && prev.state;
       const prevAge = prev ? nowMs - (prev.since || nowMs) : 0;
-      const keepLive = prevState === 'LIVE' && prevAge < 8000;
-      if (source === 'tick' && !gapWaiting && (tickAgeMs === null || tickAgeMs === undefined || tickAgeMs <= 6000)) {
+      const keepLive = prevState === 'LIVE' && prevAge < 20000;
+      if (source === 'tick' && !gapWaiting && (tickAgeMs === null || tickAgeMs === undefined || tickAgeMs <= 15000)) {
         return { state: 'LIVE', text: '● LIVE', color: 'var(--green)',
           since: prevState === 'LIVE' ? prev.since : nowMs };
       }
@@ -16799,11 +16799,11 @@
           color: 'var(--amber)', since: nowMs };
       }
       if (tickAgeMs !== null && tickAgeMs !== undefined) {
-        if (tickAgeMs <= 6000 && (keepLive || source === 'tick' || gapWaiting)) {
+        if (tickAgeMs <= 15000 && (keepLive || source === 'tick' || gapWaiting)) {
           return { state: 'LIVE', text: '● LIVE', color: 'var(--green)',
             since: prevState === 'LIVE' ? prev.since : nowMs };
         }
-        if (tickAgeMs > 6000) {
+        if (tickAgeMs > 15000) {
           return { state: 'STALE',
             text: '● STALE — tick ' + Math.round(tickAgeMs / 1000) + 's old',
             color: 'var(--amber)', since: nowMs };

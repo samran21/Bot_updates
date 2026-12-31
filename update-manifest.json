@@ -1,16 +1,16 @@
 {
- "version": "1.4.08",
- "build_id": "1798699938988-7becd61f",
- "release_id": "1798699938988-7becd61f",
+ "version": "1.4.09",
+ "build_id": "1798699998486-80cfccdd",
+ "release_id": "1798699998486-80cfccdd",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1484227,
+ "size_bytes": 1484231,
  "mandatory": false,
  "notes": [
-  "Rate limit cooldown kam"
+  "STALE tick fix signal"
  ],
  "apk_url": "",
  "delta_files": [
@@ -28,8 +28,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "71fe9b23eeda05732fb3815505ba58469805f22059570688947f9f9392c6f25f",
-   "size": 934342,
+   "sha256": "2f5f367e580c1ac5f0e86b030e52de5ed344c47999b5670cafb0a1748f7fcbb2",
+   "size": 934346,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
