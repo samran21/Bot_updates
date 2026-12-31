@@ -1,7 +1,7 @@
 {
- "version": "1.4.02",
- "build_id": "1798695155583-cc2b6d29",
- "release_id": "1798695155583-cc2b6d29",
+ "version": "1.4.03",
+ "build_id": "1798695269302-3f1569f5",
+ "release_id": "1798695269302-3f1569f5",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
@@ -10,7 +10,7 @@
  "size_bytes": 1464208,
  "mandatory": false,
  "notes": [
-  "Single domain force"
+  "Update check tez"
  ],
  "apk_url": "",
  "delta_files": [
@@ -28,13 +28,13 @@
   },
   {
    "path": "index.html",
-   "sha256": "d07e1cb84fca8941c75010742f9ca26f3dcd957245621e96b59b9eb85e5c9e8c",
+   "sha256": "9fa9104be4f563234e411bf68cf098e570398594fb3f0c19f908c545878e4df2",
    "size": 934343,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
    "path": "ota_update.py",
-   "sha256": "8e42c6022637193352843d615c53bedd5a1456d0e2598ce31c5f32b228d77cae",
+   "sha256": "dbc86ca5665a00dd9f1700a1113b8d21b9c98c84694f8c05fadb204e313748c5",
    "size": 60484,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/ota_update.py"
   },

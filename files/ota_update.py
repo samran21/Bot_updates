@@ -507,7 +507,7 @@ def _github_repo_from_url(url):
     return m.group(1) if m else ""
 
 
-def _fetch_manifest_via_github_api(repo, timeout=6):
+def _fetch_manifest_via_github_api(repo, timeout=3):
     """GitHub latest/download redirect CDN par cache ho kar
     purana manifest de sakta hai (Samran 2026-12-29: server
     1.3.40, phone 1.3.39 par 'latest version'). API se
@@ -644,7 +644,7 @@ def _validate_manifest(manifest, source_url=""):
     return manifest
 
 
-def fetch_manifest(url, timeout=5):
+def fetch_manifest(url, timeout=3):
     _validate_url(url, "manifest URL")
     # Self-hosted server ko current build + file hashes bhejo
     # taake sirf badli files (delta) wapas aayen.

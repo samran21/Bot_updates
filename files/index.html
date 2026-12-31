@@ -13683,7 +13683,7 @@
       }
       try {
         const info = await otaAction(
-          { ota_action: 'check', manual: !!manual }, 30000);
+          { ota_action: 'check', manual: !!manual }, 12000);
         if (info.current_version) {
           /* Dono version match (Samran 2026-12-29): Version
              row aur Check for updates ek hi number dikhayen,
