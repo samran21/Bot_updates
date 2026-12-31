@@ -1,7 +1,7 @@
 {
- "version": "1.3.99",
- "build_id": "1798694385049-d49bf4f8",
- "release_id": "1798694385049-d49bf4f8",
+ "version": "1.4.00",
+ "build_id": "1798694604714-7bfe0fad",
+ "release_id": "1798694604714-7bfe0fad",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
@@ -10,7 +10,7 @@
  "size_bytes": 1463503,
  "mandatory": false,
  "notes": [
-  "apk_main change bhi OTA"
+  "Popup retrigger sab changes"
  ],
  "apk_url": "",
  "delta_files": [
@@ -28,7 +28,7 @@
   },
   {
    "path": "index.html",
-   "sha256": "9867e9ed17e713d16a6b544b0b47523d46c53e18d3d671375870688efe0797bb",
+   "sha256": "d07e1cb84fca8941c75010742f9ca26f3dcd957245621e96b59b9eb85e5c9e8c",
    "size": 934343,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
