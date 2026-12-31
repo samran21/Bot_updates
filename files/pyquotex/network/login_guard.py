@@ -25,9 +25,9 @@ from typing import Any
 
 # Conservative bounds so a corrupt/far-future timestamp or Retry-After
 # header can never wedge logins permanently.
-MIN_RATE_LIMIT_WAIT_S = 30.0
+MIN_RATE_LIMIT_WAIT_S = 5.0
 MIN_BLOCK_WAIT_S = 45.0
-MAX_COOLDOWN_S = 900.0  # 15 minutes
+MAX_COOLDOWN_S = 60.0
 MIN_FRESH_LOGIN_GAP_S = 4.0
 
 _RATE_LIMIT_ONLY_MARKERS = (

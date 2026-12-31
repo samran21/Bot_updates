@@ -1,16 +1,16 @@
 {
- "version": "1.4.07",
- "build_id": "1798699456837-62a91d89",
- "release_id": "1798699456837-62a91d89",
+ "version": "1.4.08",
+ "build_id": "1798699938988-7becd61f",
+ "release_id": "1798699938988-7becd61f",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1484243,
+ "size_bytes": 1484227,
  "mandatory": false,
  "notes": [
-  "Sirf quotex.com sakhti se"
+  "Rate limit cooldown kam"
  ],
  "apk_url": "",
  "delta_files": [
@@ -70,8 +70,8 @@
   },
   {
    "path": "pyquotex/network/login_guard.py",
-   "sha256": "d6049647a7ebea35a748071992b36a6fd3951c8a76cc1a2fcc41c9015cc5d17b",
-   "size": 12743,
+   "sha256": "4e87000761d9ebfece1e7f52156bac184c6ab6790edaa7760974351a1e7f78b8",
+   "size": 12727,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/network/login_guard.py"
   },
   {
