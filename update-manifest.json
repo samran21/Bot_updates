@@ -1,16 +1,16 @@
 {
- "version": "1.4.11",
- "build_id": "1798720031964-32a3f31b",
- "release_id": "1798720031964-32a3f31b",
+ "version": "1.4.12",
+ "build_id": "1798722072408-836231cf",
+ "release_id": "1798722072408-836231cf",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1484648,
+ "size_bytes": 1484437,
  "mandatory": false,
  "notes": [
-  "Signal rate limit fix"
+  "Remove SSID button"
  ],
  "apk_url": "",
  "delta_files": [
@@ -28,8 +28,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "abca562b7d4cff8791f294ac0cae1834fa00642f0875aedfd6b69ee7c05f00e2",
-   "size": 934645,
+   "sha256": "6f9f1edb29bed44fe0b045bab29cb459cc7f4fde041c549fdbc66bf50a265fea",
+   "size": 934434,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {
