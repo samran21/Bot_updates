@@ -8684,7 +8684,13 @@
          after a successful login. login_verified means only "the
          credentials were verified live at login time"; it is NOT a
          live session (START still connects fresh). */
-      const atOpen = b.connected || b.login_verified;
+      /* Latch (Samran 2026-12-31): login ke baad ek poll me
+         connected/login_verified false aane se login screen
+         wapas trigger ho jati thi. Ek dafa khul jaye to khula
+         rahe, jab tak email hi na ho. */
+      if (b.connected || b.login_verified) window._atGateOpen = true;
+      if (!b.email_masked || b.email_masked === '—') window._atGateOpen = false;
+      const atOpen = !!window._atGateOpen;
       el('at-signin-view').style.display = atOpen ? 'none' : 'block';
       el('at-workspace').style.display = atOpen ? 'block' : 'none';
       /* trading button */
