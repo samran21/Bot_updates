@@ -37,7 +37,7 @@ _BACKOFF_START_S = 30.0
 # Rate limit par ab lambi khamoshi hai (300/600/900s), screen
 # par countdown dikhta hai, aur tab tak chart+signal main
 # backup se chalte hain. Saved-token connect is se nahi rukta.
-_BACKOFF_MAX_S = 60.0
+_BACKOFF_MAX_S = 900.0
 # Fast fetching (Samran 2026-12-29: 1 sec me 50-100 tick ya
 # jitne zyada possible): poll ceiling 4/sec se 100/sec.
 # Asal tick broker jitne bhejega utne hi aayenge, nakli tick
@@ -148,8 +148,8 @@ _LOGIN_LOCK = threading.Lock()
 # Connect timeout 40s hai (fresh sign-in dheeme network par 25s
 # se zyada le sakta hai; beech me cancel karna retry storm
 # banata tha), watchdog us se pehle worker na mare.
-_STUCK_AFTER_S = 30.0
-_CONNECT_TIMEOUT_S = 12.0
+_STUCK_AFTER_S = 60.0
+_CONNECT_TIMEOUT_S = 40.0
 _OTP_TIMEOUT_S = 180.0
 _MIRROR_HOSTS = ("qxbroker.com", "market-qx.info", "quotex.io",
                  "market-qx.pro", "quotex.com")
@@ -163,11 +163,11 @@ _STALE_RECONNECT_S = 20.0
 # pool bhar ke liye rukta hai; saved-token connect (sign-in page
 # chhoota hi nahi) kabhi nahi rukta.
 _POOL_PAUSE_UNTIL = [0.0]
-_POOL_PAUSE_S = 5.0
+_POOL_PAUSE_S = 60.0
 # Fresh sign-in ek ke baad ek foran nahi: do fresh login ke
 # darmiyan kam se kam itna gap, aur jab fresh login chal raha
 # ho to warmer fetch bojh bilkul band (login pehle).
-_FRESH_LOGIN_GAP_S = 3.5
+_FRESH_LOGIN_GAP_S = 4.0
 _FRESH_LOGIN_ACTIVE = [0]
 _LAST_FRESH_LOGIN_AT = [0.0]
 
@@ -1367,6 +1367,11 @@ def _clear_pool_pause():
         os.remove(_pool_pause_file())
     except Exception:
         pass
+    try:
+        from pyquotex.network import login_guard
+        login_guard.clear_cooldown()
+    except Exception:
+        pass
 
 
 def _proxy_dict(url):
@@ -1521,31 +1526,43 @@ def _note_pool_rate_limit(text, seconds=None):
     Pause disk par bhi likha jata hai: app band karke dobara
     kholne par foran fresh sign-in block ko phir zinda kar
     deta tha (still rate limited ki jad). Sirf waqt likha hai,
-    koi credential nahi."""
-    low = str(text or "").lower()
-    if any(k in low for k in ("429", "403", "503", "cloudflare",
-                              "access page", "challenge", "blocked",
-                              "rate limit", "too many")):
+    koi credential nahi. Main account bhi login_guard ke zariye
+    wahi cooldown share karta hai."""
+    if not _is_rate_limit_text(text):
+        return False
+    shared_wait = 0.0
+    hint = None
+    try:
+        from pyquotex.network import login_guard
+        hint = login_guard.extract_retry_after(text)
+    except Exception:
+        login_guard = None
+    try:
+        wait = float(seconds or 0)
+    except (TypeError, ValueError, OverflowError):
+        wait = 0.0
+    if not math.isfinite(wait) or wait <= 0:
+        wait = hint if (hint is not None and math.isfinite(hint) and hint > 0) else _POOL_PAUSE_S
+    elif hint is not None and math.isfinite(hint) and hint > wait:
+        wait = hint
+    wait = min(_BACKOFF_MAX_S, max(_POOL_PAUSE_S, wait))
+    if login_guard is not None:
         try:
-            wait = float(seconds or 0)
-        except (TypeError, ValueError, OverflowError):
-            wait = 0.0
-        if not math.isfinite(wait):
-            wait = 60.0 if wait > 0 else 0.0
-        wait = min(10.0, max(_POOL_PAUSE_S, wait))
-        _POOL_PAUSE_UNTIL[0] = max(_POOL_PAUSE_UNTIL[0],
-                                   time.time() + wait)
-        try:
-            _atomic_write(_pool_pause_file(), lambda f: json.dump(
-                {"until": _POOL_PAUSE_UNTIL[0]}, f))
+            shared_wait = float(login_guard.record_rate_limit(text, seconds=wait) or 0.0)
         except Exception:
-            pass
-        return True
-    return False
+            shared_wait = 0.0
+    wait = min(_BACKOFF_MAX_S, max(wait, shared_wait))
+    _POOL_PAUSE_UNTIL[0] = max(_POOL_PAUSE_UNTIL[0], time.time() + wait)
+    try:
+        _atomic_write(_pool_pause_file(), lambda f: json.dump(
+            {"until": _POOL_PAUSE_UNTIL[0]}, f))
+    except Exception:
+        pass
+    return True
 
 
 def _fresh_login_pause_until():
-    """Seconds a fresh credential login must still wait (pool)."""
+    """Seconds a fresh credential login must still wait (pool + main shared)."""
     until = _POOL_PAUSE_UNTIL[0]
     try:
         with open(_pool_pause_file(), "r", encoding="utf-8") as f:
@@ -1556,8 +1573,17 @@ def _fresh_login_pause_until():
         pass
     if not math.isfinite(until):
         until = 0.0
+    now = time.time()
     # A corrupt/far-future stamp must not pause logins forever.
-    return min(60.0, max(0.0, until - time.time()))
+    if until - now > _BACKOFF_MAX_S * 2:
+        until = 0.0
+    remain = max(0.0, until - now)
+    try:
+        from pyquotex.network import login_guard
+        remain = max(remain, float(login_guard.remaining_cooldown() or 0.0))
+    except Exception:
+        pass
+    return min(_BACKOFF_MAX_S, remain)
 
 
 def _session_file():
@@ -1612,8 +1638,9 @@ def _login_needs_lock(email):
 def _is_rate_limit_text(text):
     low = str(text or "").lower()
     return any(k in low for k in (
-        "429", "403", "503", "cloudflare", "access page",
-        "challenge", "blocked", "rate limit", "too many",
+        "429", "403", "503", "cloudflare", "access page", "access denied",
+        "challenge", "blocked", "rate limit", "rate_limited", "too many",
+        "error 1015", "try again later", "being rate limited",
         "just a moment", "attention required", "cf-mitigated"))
 
 
@@ -1760,6 +1787,7 @@ def _purge_cleared_data_leftovers():
             targets = [
                 os.path.join(data, "session.json"),
                 os.path.join(base, "session.json"),
+                os.path.join(data, "login_rate_limit.json"),
                 os.path.join(data, "feed_accounts", "rate_limit.json"),
                 os.path.join(data, "feed_accounts", "accounts.json"),
             ]
@@ -1821,14 +1849,14 @@ def _public(row):
     status = (worker.get("status") if enabled else "off") \
         or ("off" if not enabled else "starting")
     error = worker.get("error") or ""
-    # Waiting par asal retry waqt dikhao taake account atka na
+    # Waiting/blocked par asal retry waqt dikhao taake account atka na
     # lage: wajah wahi rehti hai, sirf countdown jud jata hai.
-    if status == "waiting" and error:
+    if status in ("waiting", "blocked") and error:
         remain = float(worker.get("retry_at") or 0) - time.time()
-        if remain > 5:
+        if remain > 1:
             mins = int(remain // 60)
             when = ("%dm %ds" % (mins, int(remain % 60))) if mins \
-                else ("%ds" % int(remain))
+                else ("%ds" % int(math.ceil(remain)))
             error = error.replace("Waiting to retry.",
                                   "Retrying in " + when + ".")
             if "Retrying in" not in error:
@@ -3476,12 +3504,142 @@ def _install_mobile_gate():
     return True
 
 
+def _install_main_rate_limit_patch(qb=None):
+    """Patch compiled quotex_bot.pyc in-memory for safe session & rate-limit handling.
+
+    1. Replaces _clear_dead_session(): original unlinked DATA_DIR/session.json,
+       which wiped EVERY feed account's saved SSID token whenever the main
+       account's session expired (causing an all-account login storm). Now it
+       clears ONLY the main account email's entry under session_lock.
+    2. Bridges _note_rate_limit() and _rate_limit_remaining() with the shared
+       persistent login_guard cooldown file so main + feed respect each other's
+       429/block pauses (even across app restarts).
+    3. Wraps verify_quotex_login() to fail fast during active cooldowns,
+       avoid looping on Cloudflare blocks (attempts=1), and record 429/block
+       hits into login_guard.
+    """
+    if qb is None:
+        try:
+            qb = _qb()
+        except Exception:
+            return False
+    if qb is None:
+        return False
+
+    # 1. Safe per-account _clear_dead_session (never unlink shared session.json)
+    orig_clear = getattr(qb, "_clear_dead_session", None)
+    if not getattr(orig_clear, "_stratex_rl_patch", False):
+        def _safe_clear_dead_session():
+            email = _main_account_email()
+            if not email:
+                return False
+
+            def _mutate(data, key):
+                row = data.get(key)
+                if isinstance(row, dict):
+                    row["token"] = None
+                    row["cookies"] = None
+                    data[key] = row
+                    return True
+                return False
+
+            return bool(_edit_session(email, _mutate))
+
+        _safe_clear_dead_session._stratex_rl_patch = True
+        qb._clear_dead_session = _safe_clear_dead_session
+
+    # 2. Shared _note_rate_limit
+    orig_note = getattr(qb, "_note_rate_limit", None)
+    if orig_note is not None and not getattr(orig_note, "_stratex_rl_patch", False):
+        def _shared_note_rate_limit(seconds=None):
+            wait = None
+            try:
+                if seconds is not None:
+                    f = float(seconds)
+                    if math.isfinite(f) and f > 0:
+                        wait = min(_BACKOFF_MAX_S, max(_POOL_PAUSE_S, f))
+            except (TypeError, ValueError, OverflowError):
+                wait = None
+            try:
+                orig_note(wait if wait is not None else seconds)
+            except Exception:
+                pass
+            _note_pool_rate_limit("rate_limited: main account 429", wait)
+
+        _shared_note_rate_limit._stratex_rl_patch = True
+        qb._note_rate_limit = _shared_note_rate_limit
+
+    # 3. Shared _rate_limit_remaining
+    orig_rem = getattr(qb, "_rate_limit_remaining", None)
+    if orig_rem is not None and not getattr(orig_rem, "_stratex_rl_patch", False):
+        def _shared_rate_limit_remaining(now=None):
+            base = 0.0
+            try:
+                base = float(orig_rem(now) or 0.0)
+            except Exception:
+                base = 0.0
+            try:
+                from pyquotex.network import login_guard
+                shared = float(login_guard.remaining_cooldown(now=now) or 0.0)
+            except Exception:
+                shared = 0.0
+            return min(_BACKOFF_MAX_S, max(base, shared, _fresh_login_pause_until()))
+
+        _shared_rate_limit_remaining._stratex_rl_patch = True
+        qb._rate_limit_remaining = _shared_rate_limit_remaining
+
+    # 4. Rate-limit-aware verify_quotex_login
+    orig_verify = getattr(qb, "verify_quotex_login", None)
+    if orig_verify is not None and not getattr(orig_verify, "_stratex_rl_patch", False):
+        async def _guarded_verify_login(email, password, demo=True, timeout_sec=30.0,
+                                        attempts=1, domain=None):
+            has_token = _saved_token(email)
+            wait = _fresh_login_pause_until()
+            if not has_token and wait > 0:
+                mins = int(wait // 60)
+                when = ("%dm %ds" % (mins, int(wait % 60))) if mins \
+                    else ("%ds" % int(math.ceil(wait)))
+                return {
+                    "ok": False,
+                    "balance": None,
+                    "kind": "rate_limited",
+                    "error": f"Quotex rate limit. Please wait {when} before signing in again.",
+                }
+            # Cap attempts to 1 so a Cloudflare/429 block never loops retries inside sign-in.
+            result = await orig_verify(
+                email, password, demo=demo, timeout_sec=timeout_sec,
+                attempts=1, domain=domain,
+            )
+            try:
+                if isinstance(result, dict) and not result.get("ok"):
+                    kind = str(result.get("kind") or "").lower()
+                    err = str(result.get("error") or "")
+                    if kind in ("rate_limited", "blocked", "cloudflare_block") \
+                            or _is_rate_limit_text(err):
+                        _note_pool_rate_limit(f"{kind} {err}".strip())
+                elif isinstance(result, dict) and result.get("ok") and not has_token:
+                    _clear_pool_pause()
+            except Exception:
+                pass
+            return result
+
+        _guarded_verify_login._stratex_rl_patch = True
+        qb.verify_quotex_login = _guarded_verify_login
+
+    return True
+
+
 def install_primary_gate():
     """Main account = backup feed. Wrap the main tick publish path
     once: after every main poll, a fresh feed tick is restored as
     primary; when feed is stale the main tick stands as backup.
     Trade paths are untouched and stay on the main account."""
     global _GATE_INSTALLED
+    # Patch compiled quotex_bot main-account session wipe & rate-limit cooldown
+    try:
+        _install_main_rate_limit_patch()
+    except Exception:
+        pass
     # Signal-data gate + mobile Generate gate install alongside the
     # tick gate; mobile is retried here because mobile_app may load
     # after the first feed start.
@@ -3570,32 +3728,72 @@ def _backoff_for_error(text, attempt):
 
     A plain failure retries soon so a new account goes live
     quickly; a rate-limit / blocked sign-in page backs off
-    longer so retries never become a login storm.
+    exponentially (honoring Retry-After) up to 15 minutes so
+    retries never become a login storm.
     """
     low = str(text or "").lower()
-    hard = ("429" in low or "403" in low or "503" in low
-            or "cloudflare" in low or "access page" in low
-            or "challenge" in low or "blocked" in low)
+    is_rate = ("429" in low or "rate limit" in low or "rate_limited" in low
+               or "too many" in low or "error 1015" in low
+               or "try again later" in low or "being rate limited" in low)
+    hard = is_rate or ("403" in low or "503" in low
+                       or "cloudflare" in low or "access page" in low
+                       or "access denied" in low or "challenge" in low
+                       or "blocked" in low)
     try:
         attempt = max(0, min(20, int(attempt or 0)))
     except (TypeError, ValueError, OverflowError):
         attempt = 0
     if hard:
-        # Blocked/429 par foran doosre mirror par login try
-        # karna block ko zinda rakhta tha (Samran screenshot
-        # 2026-12-29: market-qx.info blocked, waiting to
-        # retry). Ab pehli nakami par 2 minute, phir dugna,
-        # zyada se zyada 15 minute khamoshi — sign-in page
-        # ko saans milegi aur block khud khatam hoga.
-        # Saved-token connect is se nahi rukta.
-        return 3.0  # original APK jaisa: foran agla mirror
+        # Respect server-provided Retry-After hint when present.
+        try:
+            from pyquotex.network import login_guard
+            hint = login_guard.extract_retry_after(text)
+            if hint is not None and math.isfinite(hint) and hint > 0:
+                return min(_BACKOFF_MAX_S, max(30.0, float(hint)))
+        except Exception:
+            pass
+        # 429: 60 -> 120 -> 240 -> 480 -> 900s (15m cap)
+        # 403/503/CF: 45 -> 90 -> 180 -> 360 -> 720 -> 900s (15m cap)
+        base = 60.0 if is_rate else 45.0
+        return min(_BACKOFF_MAX_S, base * (2 ** min(attempt, 5)))
     return min(5.0 * (2 ** min(attempt, 4)), 60.0)
+
+
+async def _await_connect_with_otp(coro, worker, timeout_s, otp_timeout_s):
+    """Await client.connect() with timeout_s, extending to otp_timeout_s during OTP entry."""
+    task = asyncio.ensure_future(coro)
+    start = time.time()
+    otp_started = None
+    try:
+        while not task.done():
+            now = time.time()
+            if worker.get("status") == "otp_required":
+                if otp_started is None:
+                    otp_started = now
+                if now - otp_started >= otp_timeout_s:
+                    task.cancel()
+                    raise asyncio.TimeoutError("otp entry timed out")
+            elif now - start >= timeout_s:
+                task.cancel()
+                raise asyncio.TimeoutError("connect timed out")
+            await asyncio.wait({task}, timeout=0.5)
+        return task.result()
+    except BaseException:
+        if not task.done():
+            task.cancel()
+            try:
+                await task
+            except BaseException:
+                pass
+        raise
 
 
 async def _worker_async(row, stop, worker):
     qb = _qb()
     account_id = row["id"]
     attempt = 0
+    host_rot = 0
+    profile_rot = 0
     generic_rejects = 0
     backoff = _backoff_for_error("", 0)
     while not stop.is_set():
@@ -3624,12 +3822,12 @@ async def _worker_async(row, stop, worker):
                 # nahi tha aur har connect fresh login ban jaata
                 # tha -- rate limit aur waiting ki jad yahi thi.
                 Quotex = qb.load_quotex_class()
-                host = _mirror_host(row, attempt)
+                host = _mirror_host(row, host_rot)
                 worker["host"] = host
                 try:
                     from pyquotex.network.stealth import select_profile
                     _prof = select_profile(seed=row["email"],
-                                           rotation_offset=attempt)
+                                           rotation_offset=profile_rot)
                     worker["browser_profile"] = _prof.name
                 except Exception:
                     _prof = None
@@ -3654,15 +3852,19 @@ async def _worker_async(row, stop, worker):
                     kwargs["user_agent"] = _prof.user_agent if _prof else _UA
                     new_client = Quotex(**kwargs)
                 try:
-                    new_client.profile_rotation = int(attempt or 0)
+                    new_client.profile_rotation = int(profile_rot or 0)
                 except Exception:
                     pass
-                if row.get("ssid"):
+                # Never let account.py fire an unserialized fresh HTTP login
+                # bypassing _LOGIN_LOCK / _POOL_PAUSE_UNTIL / _FRESH_LOGIN_GAP_S.
+                new_client.no_inline_reauth = True
+                if row.get("ssid") and not worker.get("ssid_rejected"):
                     try:
+                        _existing_sess = getattr(new_client, "session_data", {}) or {}
+                        _cookies = row.get("cookies") or _existing_sess.get("cookies") or None
                         new_client.set_session(
-                            getattr(new_client, "session_data", {})
-                            .get("user_agent") or _UA,
-                            cookies=row.get("cookies") or None,
+                            _existing_sess.get("user_agent") or _UA,
+                            cookies=_cookies,
                             ssid=row.get("ssid"))
                     except Exception:
                         pass
@@ -3720,7 +3922,7 @@ async def _worker_async(row, stop, worker):
                     if stop.is_set():
                         if held:
                             _LOGIN_LOCK.release()
-                        return new_client, (False, "stopped")
+                        return new_client, (False, "stopped"), False
                     _set_status(worker, "authenticating", "")
                     worker["retry_at"] = None
                     _LAST_FRESH_LOGIN_AT[0] = time.time()
@@ -3728,25 +3930,35 @@ async def _worker_async(row, stop, worker):
                 try:
                     worker["connect_started_at"] = time.time()
                     _set_status(worker, "ws_connecting", "")
-                    connected = await asyncio.wait_for(
+                    connected = await _await_connect_with_otp(
                         new_client.connect(),
-                        timeout=_CONNECT_TIMEOUT_S)
+                        worker,
+                        _CONNECT_TIMEOUT_S,
+                        _OTP_TIMEOUT_S,
+                    )
                 finally:
                     if held:
                         _FRESH_LOGIN_ACTIVE[0] = max(
                             0, _FRESH_LOGIN_ACTIVE[0] - 1)
                         _LOGIN_LOCK.release()
-                return new_client, connected
+                return new_client, connected, held
 
             had_saved_token = _saved_token(row["email"])
-            client, connected = await _connect_once()
+            cooldown_recorded = False
+            client, connected, fresh_held = await _connect_once()
             ok = connected[0] if isinstance(connected, (list, tuple)) else bool(connected)
             failure_text = "" if ok else _connect_failure_text(
                 connected, client)
             if not ok:
                 # Rate limit foran note karo taake lock ke peeche
                 # khade fresh login sign-in par na jayen.
-                _note_pool_rate_limit(failure_text)
+                if _is_rate_limit_text(failure_text):
+                    _note_pool_rate_limit(
+                        failure_text, _backoff_for_error(failure_text, attempt))
+                    cooldown_recorded = True
+                if row.get("ssid") and _is_dead_session_text(failure_text):
+                    # Avoid re-seeding the dead manual SSID forever.
+                    worker["ssid_rejected"] = True
             if not ok and not _is_rate_limit_text(failure_text) \
                     and not _is_dead_session_text(failure_text):
                 generic_rejects += 1
@@ -3771,12 +3983,15 @@ async def _worker_async(row, stop, worker):
                             await asyncio.wait_for(result, timeout=5)
                 except Exception:
                     pass
-                client, connected = await _connect_once()
+                client, connected, fresh_held = await _connect_once()
                 ok = connected[0] if isinstance(connected, (list, tuple)) else bool(connected)
             if stop.is_set():
                 break
             if not ok:
                 raise RuntimeError(_connect_failure_text(connected, client))
+            if fresh_held:
+                # Only a successful FRESH sign-in clears a sign-in cooldown.
+                _clear_pool_pause()
             _set_status(worker, "subscribing", "")
             # Signal data source: this live feed client serves
             # Generate/Auto candles, payout and pairs.
@@ -3911,17 +4126,28 @@ async def _worker_async(row, stop, worker):
                 await asyncio.sleep(_POLL_S)
         except Exception as e:
             text = type(e).__name__ + " " + str(e)
-            _note_pool_rate_limit(
-                text, _backoff_for_error(text, attempt))
+            low_err = text.lower()
+            is_rate_only = any(k in low_err for k in (
+                "429", "rate_limited", "rate limit", "too many",
+                "error 1015", "try again later", "being rate limited"))
+            is_waf_block = (not is_rate_only) and _is_rate_limit_text(text)
+            if not cooldown_recorded:
+                _note_pool_rate_limit(
+                    text, _backoff_for_error(text, attempt))
             try:
                 _clear_dead_feed_session(row["email"], text)
             except Exception:
                 pass
-            if _is_rate_limit_text(text):
+            if is_waf_block:
+                # Only clear CF cookies on WAF/403/503 challenges; keep cookies on pure 429.
                 _clear_poisoned_cookies(row["email"])
+                host_rot += 1
+                profile_rot += 1
+            elif not is_rate_only:
+                host_rot += 1
             _msg = _classify_feed_error(text)
-            if _is_rate_limit_text(text) and attempt + 1 >= len(_MIRROR_HOSTS):
-                _msg = ("All mirror hosts rate-limited on this IP. "
+            if is_waf_block and host_rot >= len(_MIRROR_HOSTS):
+                _msg = ("All mirror hosts blocked on this IP. "
                         "Use SSID/Cookies or Proxy.")
             _status = _status_for_error(text)
             _set_status(worker, _status, _msg)
@@ -3933,6 +4159,8 @@ async def _worker_async(row, stop, worker):
                 backoff = 86400.0
             else:
                 backoff = _backoff_for_error(text, attempt)
+                if _is_rate_limit_text(text):
+                    backoff = max(backoff, _fresh_login_pause_until())
                 worker["retry_at"] = time.time() + backoff
             attempt += 1
         finally:
@@ -4159,7 +4387,7 @@ def start_all():
                     delay = 0.0
                     try:
                         if _login_needs_lock(row.get("email") or ""):
-                            delay = 3.5 * fresh_pos
+                            delay = _FRESH_LOGIN_GAP_S * fresh_pos
                             fresh_pos += 1
                     except Exception:
                         delay = 0.0
@@ -4247,12 +4475,23 @@ def _handle_action_locked(data):
         match = [r for r in rows if r.get("id") == account_id]
         if not match:
             return {"error": "Account not found."}, 404
-        _clear_pool_pause()
+        # Do NOT clear the global pool pause on a single-account retry:
+        # doing so releases every other waiting account into /sign-in/
+        # at the same moment and restarts the 429 storm.
+        pause_remain = _fresh_login_pause_until()
+        needs_fresh = _login_needs_lock(match[0].get("email"))
         _clear_poisoned_cookies(match[0].get("email"))
         _stop_worker(account_id)
         if match[0].get("enabled", True):
             _start_worker(match[0])
-        return {"ok": True, "accounts": [_public(r) for r in rows]}, 200
+        resp = {"ok": True, "accounts": [_public(r) for r in rows]}
+        if needs_fresh and pause_remain > 0:
+            mins = int(pause_remain // 60)
+            when = ("%dm %ds" % (mins, int(pause_remain % 60))) if mins \
+                else ("%ds" % int(math.ceil(pause_remain)))
+            resp["message"] = (
+                f"Rate limit cooldown active. Retrying automatically in {when}.")
+        return resp, 200
 
     if action in ("update_session", "use_ssid"):
         # Failed card se seedha SSID/Cookies/Proxy update: wahi

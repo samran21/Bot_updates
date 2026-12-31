@@ -70,28 +70,70 @@ class AccountMixin:
                 return check, reason
 
         check, reason = await self.api.connect(self.account_is_demo == AccountType.DEMO)
-        if not await self.check_connect():
-            logger.warning("Websocket rejected cached session or failed to authenticate.")
+        if not check:
+            from pyquotex.global_value import AuthStatus
+            from pyquotex.network import login_guard
+
+            state_reason = str(getattr(self.api.state, "websocket_error_reason", "") or "").strip()
+            full_reason = str(reason or state_reason or "Websocket connection failed.").strip()
+            if state_reason and state_reason.lower() not in full_reason.lower():
+                full_reason = f"{full_reason} ({state_reason})"
+
             had_cached_token = bool(self.session_data.get("token"))
-            if "token" in self.session_data:
+            rate_limited = login_guard.is_rate_limit_or_block(full_reason)
+            auth_rejected = (
+                self.api.state.auth_status == AuthStatus.FAILED
+                and not rate_limited
+            ) or login_guard.is_dead_session(full_reason)
+
+            # Only clear the saved token when the broker actually rejected
+            # authorization — NEVER on timeout, network drop, or 429/block.
+            if auth_rejected and not rate_limited and had_cached_token:
+                if "authorization rejected" not in full_reason.lower():
+                    full_reason = f"{full_reason} authorization rejected".strip()
                 self.session_data["token"] = None
                 try:
                     update_session(self.email, self.session_data)
                 except Exception:
                     pass
+                logger.warning("Websocket authorization rejected cached session; token cleared.")
+            else:
+                logger.warning("Websocket connect failed (token preserved): %s", full_reason)
+
             try:
                 await self.api.close()
             except Exception:
                 pass
-            if had_cached_token and not session_only:
-                # Cached SSID expired — retry once with fresh login
+
+            if rate_limited:
+                login_guard.record_rate_limit(full_reason, host=self.host)
+                return False, full_reason
+
+            if (
+                auth_rejected
+                and had_cached_token
+                and not session_only
+                and not getattr(self, "no_inline_reauth", False)
+            ):
+                # Check shared cooldown before hitting /sign-in/.
+                wait = login_guard.remaining_cooldown()
+                if wait > 0:
+                    when = login_guard.format_wait(wait)
+                    return (
+                        False,
+                        f"rate_limited: Session expired and sign-in is paused — retry in {when} "
+                        f"(retry after {int(math.ceil(wait))}s).",
+                    )
+                # Cached SSID genuinely rejected — retry once with fresh login
                 auth_ok, auth_reason = await self.api.authenticate()
                 if not auth_ok:
                     return False, auth_reason
                 check, reason = await self.api.connect(self.account_is_demo == AccountType.DEMO)
-                if await self.check_connect():
+                if check:
                     return check, reason
-            return False, "Websocket connection rejected."
+                return False, reason or "Websocket connection failed."
+
+            return False, full_reason
 
         return check, reason
 

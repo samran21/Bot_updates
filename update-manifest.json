@@ -1,23 +1,23 @@
 {
- "version": "1.3.94",
- "build_id": "1798609339509-af7c3a7f",
- "release_id": "1798609339509-af7c3a7f",
+ "version": "1.3.95",
+ "build_id": "1798693446592-fc4dfce9",
+ "release_id": "1798693446592-fc4dfce9",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1323472,
+ "size_bytes": 1413969,
  "mandatory": false,
  "notes": [
-  "Main account backup chart signal"
+  "Zip changes merge"
  ],
  "apk_url": "",
  "delta_files": [
   {
    "path": "feed_accounts.py",
-   "sha256": "08e305edc2ae510c7e689e05fe4cfe971d0c0b1ce2d5206b7f6f4a5c751b7ac5",
-   "size": 176661,
+   "sha256": "29acada9022230a5f27c455e19cd550ff4bbe5ce72f15422ca7483bbc205556f",
+   "size": 187103,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {
@@ -33,6 +33,12 @@
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/ota_update.py"
   },
   {
+   "path": "pyquotex/_api/account.py",
+   "sha256": "56224659d7165768b4765224a53d4c3802fb590e3a2527ca47a826aaff9a79bd",
+   "size": 14115,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/_api/account.py"
+  },
+  {
    "path": "pyquotex/_api/trading.py",
    "sha256": "0f508531f1165d7aa5a40ff5419922d3ff320fbb014d7f62287a0bfdbd41c5b3",
    "size": 34701,
@@ -40,15 +46,27 @@
   },
   {
    "path": "pyquotex/api.py",
-   "sha256": "b4e6f598c19c774ae9ca2263d836c6bb84d4e4b1125f9cbc367c8b2ec579dcbc",
-   "size": 100497,
+   "sha256": "739251fe1fc99a242c6c9d18f0d596c525a0dc8e83cb8bbabf26be5107b3d1e6",
+   "size": 100598,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/api.py"
   },
   {
    "path": "pyquotex/network/login.py",
-   "sha256": "5bbed8e77477f0bf26325f30c17ea13eb0f01f627e3659bacbd2eb9f4a0f51f0",
-   "size": 14277,
+   "sha256": "f2761f3a29cb6c0f1d29c03462d58cf440dfd5eb4963990e4c576ba3b4761210",
+   "size": 18972,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/network/login.py"
+  },
+  {
+   "path": "pyquotex/network/login_guard.py",
+   "sha256": "74077c2b42ef4cca55ed6923fc152589d1192ec24d4e2441f80026e251a8cf0d",
+   "size": 12645,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/network/login_guard.py"
+  },
+  {
+   "path": "realtime_hub/workers.py",
+   "sha256": "ff4fb7522e46a86c2b0f3ee54cbcb6075da24820ca0d7522b6123fee11b0b43e",
+   "size": 48499,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/realtime_hub/workers.py"
   },
   {
    "path": "telegram_bot.py",

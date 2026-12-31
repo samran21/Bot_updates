@@ -1006,7 +1006,7 @@ class QuotexAPI:
                              "error", "rejected", "failed", False)))
             if _auth_failed:
                 logger.debug("Websocket authorization rejected")
-                self.state.websocket_error_reason = "Websocket connection rejected."
+                self.state.websocket_error_reason = "Websocket authorization rejected."
                 self.state.auth_status = AuthStatus.FAILED
                 # Every pending trade gets the reason, not just oldest.
                 self._fire_all_buy_errors(
@@ -1262,7 +1262,7 @@ class QuotexAPI:
                                    "s_authorization"):
                     self.state.auth_status = AuthStatus.FAILED
                     self.state.websocket_error_reason = (
-                        "Websocket connection rejected.")
+                        "Websocket authorization rejected.")
                     self._fire_all_buy_errors(
                         "Quotex rejected: authorization rejected")
                     await self.event_registry.set_event(
@@ -1979,6 +1979,7 @@ class QuotexAPI:
                 if not auth_ok or not self.state.SSID:
                     self.state.status = WebsocketStatus.ERROR
                     self.state.auth_status = AuthStatus.FAILED
+                    self.state.websocket_error_reason = auth_reason or "Authentication failed"
                     return False, auth_reason or "Authentication failed"
 
             self.websocket_client = WebsocketClient(

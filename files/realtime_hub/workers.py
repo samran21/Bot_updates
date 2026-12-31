@@ -97,10 +97,60 @@ def _drain_cmd_queue(q: Any, limit: int = 32) -> list[dict[str, Any]]:
     return cmds
 
 
+def _is_rate_limit_only(reason: Any) -> bool:
+    txt = str(reason or "").lower()
+    markers = (
+        "429", "rate_limited", "rate limit", "too many",
+        "error 1015", "try again later", "being rate limited",
+    )
+    return any(m in txt for m in markers)
+
+
 def _is_block_error(reason: Any) -> bool:
     txt = str(reason or "").lower()
-    markers = ("blocked", "cloudflare", "403", "503", "429", "csrf", "challenge", "modal")
+    if _is_rate_limit_only(txt):
+        return True
+    markers = (
+        "blocked", "cloudflare", "403", "503", "csrf",
+        "challenge", "modal", "just a moment", "cf-mitigated",
+        "access denied", "access page",
+    )
     return any(m in txt for m in markers)
+
+
+def _is_non_retryable_login(reason: Any) -> bool:
+    txt = str(reason or "").lower()
+    return any(m in txt for m in (
+        "captcha_required", "captcha", "turnstile", "recaptcha",
+        "auth_failed", "invalid email or password", "credentials do not match",
+    ))
+
+
+def _login_retry_delay(reason: Any, attempt: int, blocked: bool) -> float:
+    """Bounded exponential backoff honoring Retry-After and shared cooldown."""
+    try:
+        from pyquotex.network import login_guard
+        if blocked:
+            wait = login_guard.compute_backoff_seconds(reason, failures=attempt + 1)
+            shared = login_guard.remaining_cooldown()
+            return max(wait, shared)
+    except Exception:
+        pass
+    if blocked:
+        base = 60.0 if _is_rate_limit_only(reason) else 45.0
+        return min(900.0, base * (2 ** min(max(0, attempt), 5)))
+    return min(60.0, 2.5 * (1.7 ** min(max(0, attempt), 5)))
+
+
+def _ensure_shared_rate_limit_file(session_file: str) -> None:
+    """Share one login_rate_limit.json across all spawned hub workers."""
+    if os.environ.get("PYQUOTEX_RATE_LIMIT_FILE", "").strip():
+        return
+    try:
+        parent = os.path.dirname(os.path.abspath(session_file))
+        os.environ["PYQUOTEX_RATE_LIMIT_FILE"] = os.path.join(parent, "login_rate_limit.json")
+    except Exception:
+        pass
 
 
 # =====================================================================
@@ -121,6 +171,7 @@ def feed_worker(
     fid = str(account_cfg.get("id", "feed"))
     session_file = str(account_cfg.get("session_file") or f"sessions/feed_{fid}.json")
     os.environ["PYQUOTEX_SESSION_FILE"] = session_file
+    _ensure_shared_rate_limit_file(session_file)
     if account_cfg.get("session_only"):
         os.environ["PYQUOTEX_SESSION_ONLY"] = "1"
     else:
@@ -156,6 +207,7 @@ def feed_worker(
         host_idx = 0
         profile_rotation = 0
         backoff_attempt = 0
+        ssid_rejected = False
 
         while not stop_event.is_set():
             try:
@@ -188,8 +240,13 @@ def feed_worker(
                 ssid = str(account_cfg.get("ssid") or "").strip()
                 cookies = str(account_cfg.get("cookies") or "").strip()
                 ua = str(account_cfg.get("user_agent") or profile.user_agent).strip()
-                if ssid:
-                    client.set_session(user_agent=ua, cookies=cookies or None, ssid=ssid)
+                if ssid and not ssid_rejected:
+                    existing_cookies = (getattr(client, "session_data", {}) or {}).get("cookies")
+                    client.set_session(
+                        user_agent=ua,
+                        cookies=cookies or existing_cookies or None,
+                        ssid=ssid,
+                    )
             except Exception as exc:
                 # Construction/profile failures retry with the
                 # next host instead of killing the worker process.
@@ -252,19 +309,30 @@ def feed_worker(
                 emit_status(False, "connecting")
                 connected, reason = await client.connect()
                 if not connected:
-                    blocked = _is_block_error(reason)
-                    emit_status(False, "blocked" if blocked else "login_failed", str(reason))
+                    reason_str = str(reason or "")
+                    blocked = _is_block_error(reason_str)
+                    rate_only = _is_rate_limit_only(reason_str)
+                    if ssid and "authorization rejected" in reason_str.lower():
+                        ssid_rejected = True
+                    emit_status(False, "blocked" if blocked else "login_failed", reason_str)
                     stats["reconnects"] += 1
-                    host_idx += 1
-                    if blocked:
-                        profile_rotation += 1
-                    delay = min(45.0, (4.0 if blocked else 2.5) * (1.7 ** min(backoff_attempt, 5)))
-                    backoff_attempt += 1
-                    await _sleep_or_stop(stop_event, delay + random.uniform(0.5, 2.5))
                     try:
                         await client.close()
                     except Exception:
                         pass
+                    if _is_non_retryable_login(reason_str):
+                        logger.warning("[FEED-%s] non-retryable login error; pausing worker: %s", fid, reason_str)
+                        while not stop_event.is_set():
+                            await _sleep_or_stop(stop_event, 60.0)
+                        break
+                    if blocked and not rate_only:
+                        host_idx += 1
+                        profile_rotation += 1
+                    elif not rate_only:
+                        host_idx += 1
+                    delay = _login_retry_delay(reason_str, backoff_attempt, blocked)
+                    backoff_attempt += 1
+                    await _sleep_or_stop(stop_event, delay + random.uniform(0.5, 2.5))
                     continue
 
                 backoff_attempt = 0
@@ -443,6 +511,7 @@ def main_trade_worker(
     """Run the user's Main Account in an isolated process strictly for trade execution."""
     session_file = str(main_cfg.get("session_file") or "sessions/main_account.json")
     os.environ["PYQUOTEX_SESSION_FILE"] = session_file
+    _ensure_shared_rate_limit_file(session_file)
     if main_cfg.get("session_only"):
         os.environ["PYQUOTEX_SESSION_ONLY"] = "1"
     else:
@@ -465,6 +534,7 @@ def main_trade_worker(
         host_idx = 0
         profile_rotation = 0
         backoff_attempt = 0
+        ssid_rejected = False
         currency_sym = "$"
         bg_tasks: set[asyncio.Task[Any]] = set()
         seen_order_ids: dict[str, None] = {}
@@ -500,8 +570,13 @@ def main_trade_worker(
                 ssid = str(main_cfg.get("ssid") or "").strip()
                 cookies = str(main_cfg.get("cookies") or "").strip()
                 ua = str(main_cfg.get("user_agent") or profile.user_agent).strip()
-                if ssid:
-                    client.set_session(user_agent=ua, cookies=cookies or None, ssid=ssid)
+                if ssid and not ssid_rejected:
+                    existing_cookies = (getattr(client, "session_data", {}) or {}).get("cookies")
+                    client.set_session(
+                        user_agent=ua,
+                        cookies=cookies or existing_cookies or None,
+                        ssid=ssid,
+                    )
             except Exception as exc:
                 host_idx += 1
                 logger.warning("[MAIN] client setup failed: %s", exc)
@@ -555,17 +630,28 @@ def main_trade_worker(
                 emit_balance(None, False, "connecting", currency_sym)
                 connected, reason = await client.connect()
                 if not connected:
-                    blocked = _is_block_error(reason)
-                    emit_balance(None, False, "blocked" if blocked else "login_failed", currency_sym, str(reason))
-                    host_idx += 1
-                    if blocked:
-                        profile_rotation += 1
-                    delay = min(45.0, (4.0 if blocked else 2.5) * (1.7 ** min(backoff_attempt, 5)))
-                    backoff_attempt += 1
+                    reason_str = str(reason or "")
+                    blocked = _is_block_error(reason_str)
+                    rate_only = _is_rate_limit_only(reason_str)
+                    if ssid and "authorization rejected" in reason_str.lower():
+                        ssid_rejected = True
+                    emit_balance(None, False, "blocked" if blocked else "login_failed", currency_sym, reason_str)
                     try:
                         await client.close()
                     except Exception:
                         pass
+                    if _is_non_retryable_login(reason_str):
+                        logger.warning("[MAIN] non-retryable login error; pausing worker: %s", reason_str)
+                        while not stop_event.is_set():
+                            await _sleep_or_stop(stop_event, 60.0)
+                        break
+                    if blocked and not rate_only:
+                        host_idx += 1
+                        profile_rotation += 1
+                    elif not rate_only:
+                        host_idx += 1
+                    delay = _login_retry_delay(reason_str, backoff_attempt, blocked)
+                    backoff_attempt += 1
                     await _sleep_or_stop(stop_event, delay + random.uniform(0.5, 2.0))
                     continue
 

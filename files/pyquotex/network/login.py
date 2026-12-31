@@ -1,14 +1,18 @@
 import asyncio
+import email.utils
 import inspect
+import math
 import random
 import re
 import sys
+from datetime import datetime, timezone
 from typing import Any
 
 from bs4.element import AttributeValueList
 
 from pyquotex._api._waits import backoff_sleep
 from pyquotex.config import update_session
+from pyquotex.network import login_guard
 from pyquotex.network.navigator import Browser
 from pyquotex.utils import json_utils as json
 
@@ -16,11 +20,65 @@ _CAPTCHA_MARKERS = (
     "cf-turnstile", "g-recaptcha", "h-captcha", "hcaptcha",
     "recaptcha", "captcha",
 )
+_RATE_LIMIT_BODY_MARKERS = (
+    "too many requests", "too many attempts", "too many login attempts",
+    "error 1015", "you are being rate limited", "rate limit exceeded",
+)
 _CREDENTIAL_MARKERS = (
     "these credentials do not match", "credentials do not match",
     "invalid email or password", "invalid email", "incorrect password",
     "wrong password", "password is incorrect", "email or password is incorrect",
 )
+_TRY_AGAIN_BODY_RE = re.compile(
+    r"(?:try|wait|please retry)[\s\w]{0,20}?(?:in|for)\s+(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds|m|min|mins|minutes)",
+    re.I,
+)
+
+
+def _parse_retry_after_value(headers: Any = None, html: str = "") -> float | None:
+    """Extract Retry-After seconds from response headers or body text."""
+    raw_hdr: Any = None
+    if headers is not None:
+        try:
+            if hasattr(headers, "get"):
+                raw_hdr = headers.get("retry-after")
+                if raw_hdr is None:
+                    raw_hdr = headers.get("Retry-After")
+            if raw_hdr is None and hasattr(headers, "items"):
+                for k, v in headers.items():
+                    if str(k).lower() == "retry-after":
+                        raw_hdr = v
+                        break
+        except Exception:
+            raw_hdr = None
+    if raw_hdr is not None:
+        s = str(raw_hdr).strip()
+        if s:
+            try:
+                sec = float(s)
+                if math.isfinite(sec) and sec > 0:
+                    return min(900.0, max(1.0, sec))
+            except ValueError:
+                try:
+                    dt = email.utils.parsedate_to_datetime(s)
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=timezone.utc)
+                    delta = (dt - datetime.now(timezone.utc)).total_seconds()
+                    if math.isfinite(delta) and delta > 0:
+                        return min(900.0, max(1.0, delta))
+                except Exception:
+                    pass
+    m = _TRY_AGAIN_BODY_RE.search(str(html or "")[:4096])
+    if m:
+        try:
+            val = float(m.group(1))
+            if m.group(2).lower().startswith("m"):
+                val *= 60.0
+            if math.isfinite(val) and val > 0:
+                return min(900.0, max(1.0, val))
+        except ValueError:
+            pass
+    return None
 
 
 def _sanitized_excerpt(html: str, limit: int = 140) -> str:
@@ -34,28 +92,34 @@ def _sanitized_excerpt(html: str, limit: int = 140) -> str:
 
 
 def classify_login_failure(html: str = "", status_code: int = 0,
-                           host: str = "") -> str:
+                           host: str = "", headers: Any = None) -> str:
     """Asal wajah, code prefix ke saath. Har nakami ghalat
     password nahi hoti: captcha/OTP/block alag pehchano, aur
     auth_failed sirf tab jab page khud credentials reject kare."""
     low = str(html or "").lower()
     where = f" on {host}" if host else ""
+    code = int(status_code or 0)
     if any(m in low for m in _CAPTCHA_MARKERS):
         return ("captcha_required: Quotex requires CAPTCHA on this "
                 "login — paste SSID/Cookies from browser to connect.")
     if "keep_code" in low or 'name="code"' in low or "name='code'" in low:
         return "otp_required: 2FA PIN required."
-    if int(status_code or 0) == 429:
-        return f"rate_limited: Sign-in rate limited (HTTP 429){where}."
-    if int(status_code or 0) in (403, 503) or "just a moment" in low \
+    if code == 429 or any(m in low for m in _RATE_LIMIT_BODY_MARKERS):
+        retry_after = _parse_retry_after_value(headers, html)
+        hint = f" (retry after {int(math.ceil(retry_after))}s)" if retry_after else ""
+        http_note = f" (HTTP {code})" if code else ""
+        return f"rate_limited: Sign-in rate limited{http_note}{where}{hint}."
+    if code in (403, 503) or "just a moment" in low \
             or "cf-mitigated" in low or "cloudflare" in low:
+        retry_after = _parse_retry_after_value(headers, html)
+        hint = f" (retry after {int(math.ceil(retry_after))}s)" if retry_after else ""
         return (f"blocked: Sign-in page blocked "
-                f"(HTTP {int(status_code or 0)}){where}.")
+                f"(HTTP {code}){where}{hint}.")
     if any(m in low for m in _CREDENTIAL_MARKERS):
         return "auth_failed: Invalid email or password."
     excerpt = _sanitized_excerpt(html)
     return (f"login_rejected: Quotex rejected sign-in "
-            f"(HTTP {int(status_code or 0)}){where}."
+            f"(HTTP {code}){where}."
             + (f" {excerpt}" if excerpt else ""))
 
 
@@ -111,12 +175,15 @@ class Login(Browser):
         return classify_login_failure(
             getattr(resp, "text", "") or "",
             getattr(resp, "status_code", 0) or 0,
-            getattr(self.api, "host", ""))
+            getattr(self.api, "host", ""),
+            getattr(resp, "headers", None))
 
     async def get_sign_page(self):
         headers = self._nav_headers(self.api.https_url)
         headers["Sec-Fetch-Dest"] = "document"
         headers["Sec-Fetch-Site"] = "none"
+        # A real browser never sends Referer on a Sec-Fetch-Site: none navigation.
+        headers.pop("Referer", None)
         response = await self.send_request(
             method="GET",
             url=self.full_url,
@@ -128,15 +195,19 @@ class Login(Browser):
 
         cookies_dict = dict(response.cookies)
         cookies_str = "; ".join([f"{key}={value}" for key, value in cookies_dict.items()])
-        self.cookies = cookies_str or self.get_cookies()
+        self.cookies = self.get_cookies() or cookies_str
         return response
 
     async def get_token(self) -> None | str | AttributeValueList:
-        self.headers["Cookie"] = self.cookies or self.get_cookies() or ""
+        # Let curl_cffi's cookie jar carry updated Set-Cookie values
+        # across redirects instead of pinning a stale Cookie header.
+        req_headers = self._nav_headers(f"{self.full_url}/sign-in")
+        if not self.get_cookies() and self.cookies:
+            req_headers["Cookie"] = self.cookies
         await self.send_request(
             "GET",
             f"{self.full_url}/sign-in/modal/",
-            headers=self._nav_headers(f"{self.full_url}/sign-in"),
+            headers=req_headers,
         )
         if self.is_cloudflare_challenge():
             return None
@@ -153,8 +224,6 @@ class Login(Browser):
         data: dict[str, Any],
         input_message: str,
     ) -> None:
-        self.headers["Content-Type"] = "application/x-www-form-urlencoded"
-        self.headers["Referer"] = f"{self.full_url}/sign-in/modal/"
         data["keep_code"] = 1
         try:
             if self.api.on_otp_callback:
@@ -263,10 +332,12 @@ class Login(Browser):
         if self.is_cloudflare_challenge():
             return False, self._failure()
 
-        # Captcha page par keep_code/soup ka intezar nahi: asal
-        # wajah foran wapas, taake feed loop retry na kare.
+        # Captcha or rate-limit page par keep_code/soup ka intezar nahi:
+        # asal wajah foran wapas, taake retry loop na chale.
         _low = (self.response.text or "").lower() if self.response else ""
-        if any(m in _low for m in _CAPTCHA_MARKERS):
+        if any(m in _low for m in _CAPTCHA_MARKERS) or any(
+            m in _low for m in _RATE_LIMIT_BODY_MARKERS
+        ):
             return False, self._failure()
 
         if self.response is not None and self.response.status_code >= 400:
@@ -310,6 +381,19 @@ class Login(Browser):
         # seedha classify karo taake asal wajah gum na ho.
         return False, self._failure()
 
+    def _record_outcome(self, ok: bool, msg: str) -> None:
+        host = getattr(self.api, "host", "")
+        if ok:
+            login_guard.record_login_success(host=host)
+            return
+        if login_guard.is_rate_limit_or_block(msg):
+            resp = self.response
+            hint = _parse_retry_after_value(
+                getattr(resp, "headers", None),
+                getattr(resp, "text", "") or "",
+            )
+            login_guard.record_rate_limit(msg, seconds=hint, host=host)
+
     async def __call__(
         self,
         username: str,
@@ -317,13 +401,38 @@ class Login(Browser):
         user_data_dir: str | None = None,
     ) -> tuple[bool, str]:
         """Perform browser-impersonated Quotex HTTP login."""
+        # Fast-fail before touching /sign-in/ if a 429/block cooldown is active.
+        wait = login_guard.remaining_cooldown()
+        if wait > 0:
+            when = login_guard.format_wait(wait)
+            return (
+                False,
+                f"rate_limited: Sign-in paused — retry in {when} (retry after {int(math.ceil(wait))}s).",
+            )
+
+        gap = login_guard.fresh_login_gap_remaining()
+        if gap > 0:
+            await asyncio.sleep(min(gap, login_guard.MIN_FRESH_LOGIN_GAP_S))
+
+        # Re-check after spacing sleep in case another account just hit 429.
+        wait = login_guard.remaining_cooldown()
+        if wait > 0:
+            when = login_guard.format_wait(wait)
+            return (
+                False,
+                f"rate_limited: Sign-in paused — retry in {when} (retry after {int(math.ceil(wait))}s).",
+            )
+
+        login_guard.mark_fresh_login_start()
         try:
             home = await self.get_sign_page()
             if self.is_cloudflare_challenge() or not home.is_success:
-                return False, self._failure()
+                msg = self._failure()
+                self._record_outcome(False, msg)
+                return False, msg
 
             # Humanized pause between landing page and modal fetch
-            await asyncio.sleep(random.uniform(0.35, 0.85))
+            await asyncio.sleep(random.uniform(0.45, 1.05))
             csrf_token = await self.get_token()
             if not csrf_token:
                 # CSRF na milna ghalat password nahi: captcha/block
@@ -333,20 +442,27 @@ class Login(Browser):
                     status_code = self.response.status_code if self.response else 0
                     msg = (f"blocked: Sign-in form unavailable "
                            f"(HTTP {status_code}) on {self.api.host}.")
+                self._record_outcome(False, msg)
                 return False, msg
 
-            await asyncio.sleep(random.uniform(0.30, 0.75))
+            await asyncio.sleep(random.uniform(0.40, 0.95))
             data = {
                 "_token": csrf_token,
                 "email": username,
                 "password": password,
                 "remember": 1,
             }
-            return await self._post(data)
+            ok, msg = await self._post(data)
+            self._record_outcome(ok, msg)
+            return ok, msg
         except Exception as exc:
             msg = str(exc)
+            if login_guard.is_rate_limit_or_block(msg):
+                self._record_outcome(False, msg)
             if msg.startswith(("otp_required", "captcha_required",
                                "blocked", "rate_limited",
                                "auth_failed", "login_rejected")):
                 return False, msg
             return False, f"Login request error on {self.api.host}: {exc}"
+        finally:
+            login_guard.mark_fresh_login_end()
