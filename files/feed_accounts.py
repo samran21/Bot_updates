@@ -151,7 +151,7 @@ _LOGIN_LOCK = threading.Lock()
 _STUCK_AFTER_S = 60.0
 _CONNECT_TIMEOUT_S = 40.0
 _OTP_TIMEOUT_S = 180.0
-_MIRROR_HOSTS = ("qxbroker.com",)  # single domain v1.4.02
+_MIRROR_HOSTS = ("quotex.com",)  # single domain v1.4.02
 # A stream with no fresh tick this long is dead even if poll()
 # keeps returning an old state without raising: reconnect the
 # client instead of sitting 'stale' forever.

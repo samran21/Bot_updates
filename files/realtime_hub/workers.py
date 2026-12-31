@@ -3,7 +3,7 @@
 Key reliability & stealth protections:
 - Unique per-account session file (`PYQUOTEX_SESSION_FILE`) + per-account spoofed
   browser TLS/header profile (`PYQUOTEX_BROWSER_PROFILE`) + per-account proxy.
-- Single main Quotex host (`qxbroker.com`) with shared rate-limit cooldown.
+- Single main Quotex host (`quotex.com`) with shared rate-limit cooldown.
 - Optional `session_only` mode so workers connect directly via cached/imported SSID
   without ever touching the Cloudflare-protected `/sign-in/` page.
 - Staggered startup + paced asset subscriptions to avoid anti-flood feed throttling.
@@ -46,7 +46,7 @@ def _clean_hosts(hosts: Any, fallbacks: Any = None) -> list[str]:
                         out.append(h)
         if out:
             break
-    return out or ["qxbroker.com"]
+    return out or ["quotex.com"]
 
 
 def _valid_amount(value: Any, lo: float, hi: float) -> float | None:

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Any
 
 DEFAULT_HOST_FALLBACKS: tuple[str, ...] = (
-    "qxbroker.com",
+    "quotex.com",
 )
 
 

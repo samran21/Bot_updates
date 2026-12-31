@@ -83,7 +83,7 @@ class MainAccountConfig:
 
 @dataclass(slots=True)
 class HubConfig:
-    host: str = "qxbroker.com"
+    host: str = "quotex.com"
     host_fallbacks: list[str] = field(default_factory=lambda: list(DEFAULT_HOST_FALLBACKS))
     lang: str = "en"
     server: ServerConfig = field(default_factory=ServerConfig)
@@ -257,7 +257,7 @@ def build_mock_config(
 ) -> HubConfig:
     """Return a ready-to-run simulation config with overlapping parallel feeds."""
     return HubConfig(
-        host="qxbroker.com",
+        host="quotex.com",
         host_fallbacks=list(DEFAULT_HOST_FALLBACKS),
         lang="en",
         server=ServerConfig(
@@ -484,7 +484,7 @@ def load_hub_config(path: str | Path | None = None, *, mock: bool | None = None)
         timeframes.append(default_period)
         timeframes.sort()
 
-    host = _as_str(raw.get("host"), "host", "qxbroker.com").strip()
+    host = _as_str(raw.get("host"), "host", "quotex.com").strip()
     if not _HOST_RE.match(host):
         raise _bad("host", "a valid hostname")
     host_fallbacks = []

@@ -1,16 +1,16 @@
 {
- "version": "1.4.04",
- "build_id": "1798695324347-26971e0c",
- "release_id": "1798695324347-26971e0c",
+ "version": "1.4.05",
+ "build_id": "1798699007489-444b71fc",
+ "release_id": "1798699007489-444b71fc",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1464207,
+ "size_bytes": 1484278,
  "mandatory": false,
  "notes": [
-  "Instant popup zero latency"
+  "Sirf quotex.com domain"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "feed_accounts.py",
-   "sha256": "9e0a294b61f94bd1b5cf47dd4d4196750e8623a435045c4afb7e202f832c3b4b",
-   "size": 192820,
+   "sha256": "9bc49b7be7f6cf3b2e6c287749e833c54eb58b1f308b0e11e22aac4eaeee6f9e",
+   "size": 192818,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {
@@ -58,8 +58,8 @@
   },
   {
    "path": "pyquotex/config.py",
-   "sha256": "d52d2b6d26f3daae93939a722db4a938edd0d182f62bf92173f20e73ce2e4faa",
-   "size": 7440,
+   "sha256": "cbbf43d7b76c74f0c7f3b05cb6a2690f7247071ea735afca95b0215c0d5805ae",
+   "size": 7434,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/config.py"
   },
   {
@@ -82,8 +82,8 @@
   },
   {
    "path": "pyquotex/network/stealth.py",
-   "sha256": "1c17abc329978a661c9adcbf6079606d9a6ac1bf2105ee86acd3023141a69e0a",
-   "size": 8421,
+   "sha256": "fab1453fb16bf4aa512b84bb03388c059b3abbcf075cef202875b1cffe4933c4",
+   "size": 8419,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/network/stealth.py"
   },
   {
@@ -93,9 +93,15 @@
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/pyquotex/stable_api.py"
   },
   {
+   "path": "realtime_hub/config.py",
+   "sha256": "fa624072be6bf4e053194bfdf6aaf2b3493b9435e8539a67c48d51688685d1b2",
+   "size": 20085,
+   "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/realtime_hub/config.py"
+  },
+  {
    "path": "realtime_hub/workers.py",
-   "sha256": "dbccb59896a8db56002ccf393565ee248b4e60870852d4a5e2ed233880e801a0",
-   "size": 48537,
+   "sha256": "2c27db4786c7d2708914efc6a29b951de6091a4336e277bdc45d17fa0a7c85ed",
+   "size": 48533,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/realtime_hub/workers.py"
   },
   {
