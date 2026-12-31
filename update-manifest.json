@@ -1,16 +1,16 @@
 {
- "version": "1.4.09",
- "build_id": "1798699998486-80cfccdd",
- "release_id": "1798699998486-80cfccdd",
+ "version": "1.4.10",
+ "build_id": "1798712220247-39087b77",
+ "release_id": "1798712220247-39087b77",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1484231,
+ "size_bytes": 1484530,
  "mandatory": false,
  "notes": [
-  "STALE tick fix signal"
+  "Animation scale off"
  ],
  "apk_url": "",
  "delta_files": [
@@ -28,8 +28,8 @@
   },
   {
    "path": "index.html",
-   "sha256": "2f5f367e580c1ac5f0e86b030e52de5ed344c47999b5670cafb0a1748f7fcbb2",
-   "size": 934346,
+   "sha256": "abca562b7d4cff8791f294ac0cae1834fa00642f0875aedfd6b69ee7c05f00e2",
+   "size": 934645,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/index.html"
   },
   {

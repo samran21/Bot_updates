@@ -3315,7 +3315,15 @@
        instead of a half-width card beside an empty column. */
     .analytics-two-col { grid-template-columns: 1fr; }
 
-</style>
+/* Animation scale off (Samran 2026-12-31) */
+      *, *::before, *::after {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+      }
+    </style>
 </head>
 <body>
   <div id="elite-splash" aria-hidden="true">
