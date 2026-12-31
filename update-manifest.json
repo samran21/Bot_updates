@@ -1,16 +1,16 @@
 {
- "version": "1.4.00",
- "build_id": "1798694604714-7bfe0fad",
- "release_id": "1798694604714-7bfe0fad",
+ "version": "1.4.01",
+ "build_id": "1798694904187-c0cad92c",
+ "release_id": "1798694904187-c0cad92c",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1463503,
+ "size_bytes": 1464183,
  "mandatory": false,
  "notes": [
-  "Popup retrigger sab changes"
+  "Naya code purane par overwrite"
  ],
  "apk_url": "",
  "delta_files": [
@@ -34,8 +34,8 @@
   },
   {
    "path": "ota_update.py",
-   "sha256": "fa3ff0e84195d55a8d3e048aa41729c1c3e92bed33ed85548aeabe26b317917f",
-   "size": 59804,
+   "sha256": "8e42c6022637193352843d615c53bedd5a1456d0e2598ce31c5f32b228d77cae",
+   "size": 60484,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/ota_update.py"
   },
   {

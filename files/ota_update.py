@@ -1034,6 +1034,21 @@ def _apply_bundle_locked(bundle_dir, names, version, build_id=""):
     for name in names:
         _copy_atomic(os.path.join(bundle_dir, name),
                      os.path.join(staging, name))
+        # Nayi file purani par overwrite (Samran 2026-12-31):
+        # purani .pyc/__pycache__ nayi .py ko rok sakti hai.
+        if name.endswith(".py"):
+            for stale in (os.path.join(staging, name + "c"),
+                          os.path.join(staging, name[:-3] + ".pyc")):
+                try:
+                    if os.path.isfile(stale):
+                        os.remove(stale)
+                except OSError:
+                    pass
+    for root, dirs, _files in os.walk(staging):
+        if "__pycache__" in dirs:
+            shutil.rmtree(os.path.join(root, "__pycache__"),
+                          ignore_errors=True)
+            dirs.remove("__pycache__")
     with open(os.path.join(staging, "slot.meta"), "w",
               encoding="utf-8") as f:
         json.dump({"version": version, "build_id": str(build_id or ""),
