@@ -1,16 +1,16 @@
 {
- "version": "1.4.10",
- "build_id": "1798712220247-39087b77",
- "release_id": "1798712220247-39087b77",
+ "version": "1.4.11",
+ "build_id": "1798720031964-32a3f31b",
+ "release_id": "1798720031964-32a3f31b",
  "channel": "stable",
  "rollout_percent": 100,
  "min_native_version": "1.0.0",
  "bundle_url": "",
  "sha256": "",
- "size_bytes": 1484530,
+ "size_bytes": 1484648,
  "mandatory": false,
  "notes": [
-  "Animation scale off"
+  "Signal rate limit fix"
  ],
  "apk_url": "",
  "delta_files": [
@@ -22,8 +22,8 @@
   },
   {
    "path": "feed_accounts.py",
-   "sha256": "9bc49b7be7f6cf3b2e6c287749e833c54eb58b1f308b0e11e22aac4eaeee6f9e",
-   "size": 192818,
+   "sha256": "c0d824bb6130e12a43033f26fad4550edd39c9e01d93efecb40d3d1e2befe9bd",
+   "size": 192936,
    "url": "https://raw.githubusercontent.com/samran21/Bot_updates/main/files/feed_accounts.py"
   },
   {

@@ -2553,8 +2553,10 @@ async def _ensure_fresh_feed_candles(qb, asset):
         return fresh
     # Khali feed pehle: warmer me busy client Generate ka
     # deadline kha jata tha jab ke doosra feed khali tha.
+    # Ek hi fetch (Samran 2026-12-31): teen parallel fetch
+    # Quotex rate limit laga deti thi signal generate par.
     clients = sorted(signal_clients()[:6],
-                     key=lambda c: _client_fetch_lock(c).locked())[:3]
+                     key=lambda c: _client_fetch_lock(c).locked())[:1]
     if not clients:
         return None
     _ENSURE_ACTIVE[0] += 1
