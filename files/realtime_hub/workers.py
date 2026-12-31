@@ -111,9 +111,10 @@ def _is_block_error(reason: Any) -> bool:
     if _is_rate_limit_only(txt):
         return True
     markers = (
-        "blocked", "cloudflare", "403", "503", "csrf",
-        "challenge", "modal", "just a moment", "cf-mitigated",
-        "access denied", "access page",
+        "blocked", "attention required! | cloudflare", "cloudflare ray id",
+        "403", "503", "csrf", "challenge", "modal", "just a moment",
+        "checking your browser", "cf-chl-", "cf-mitigated",
+        "sorry, you have been blocked", "access denied", "access page",
     )
     return any(m in txt for m in markers)
 

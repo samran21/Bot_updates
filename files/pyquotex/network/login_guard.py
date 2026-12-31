@@ -46,13 +46,16 @@ _RATE_LIMIT_ONLY_MARKERS = (
 _BLOCK_MARKERS = (
     "403",
     "503",
-    "cloudflare",
+    "attention required! | cloudflare",
+    "cloudflare ray id",
+    "sorry, you have been blocked",
     "access page",
     "access denied",
+    "challenge-platform",
+    "cf-chl-",
     "challenge",
     "blocked",
     "just a moment",
-    "attention required",
     "cf-mitigated",
     "checking your browser",
 )

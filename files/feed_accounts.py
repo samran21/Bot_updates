@@ -135,9 +135,9 @@ _ENSURE_BG_TASKS = set()
 _SIGNAL_GENERATION_TIMEOUT_S = 8.0
 _FETCH_LOCKS = {}
 _FETCH_LOCKS_GUARD = threading.Lock()
-_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
        "AppleWebKit/537.36 (KHTML, like Gecko) "
-       "Chrome/150.0.0.0 Safari/537.36")
+       "Chrome/124.0.0.0 Safari/537.36")
 
 _LOCK = threading.Lock()
 _WORKERS = {}  # id -> {thread, stop, status, error, last_tick_at, asset}
@@ -1235,14 +1235,43 @@ def _set_status(worker, status, error=None):
         worker["last_error_at"] = time.time() if error else None
 
 
+def _normalize_ssid(raw):
+    """Extract a clean SSID token from bare token, quoted text, session=..., or Socket.IO auth frame."""
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    m = re.search(r'"session"\s*:\s*"([^"]+)"', text)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r"'session'\s*:\s*'([^']+)'", text)
+    if m:
+        return m.group(1).strip()
+    m = re.match(r"^(?:session|ssid)\s*[:=]\s*(.+)$", text, flags=re.I)
+    if m:
+        text = m.group(1).strip()
+    return text.strip().strip('"').strip("'").strip()
+
+
+def _is_real_block_marker(text):
+    """True only for genuine WAF/Cloudflare challenge/403/503 blocks (not bare CDN URLs)."""
+    low = str(text or "").lower()
+    return any(x in low for x in (
+        "403", "503", "just a moment", "checking your browser",
+        "cf-chl-", "challenge-platform", "cf-mitigated",
+        "attention required! | cloudflare", "cloudflare ray id",
+        "sorry, you have been blocked", "access denied",
+        "access page", "blocked:"))
+
+
 def _status_for_error(text):
     low = str(text or "").lower()
     if "captcha" in low or "turnstile" in low or "recaptcha" in low:
         return "captcha_required"
     if "otp" in low or "2fa" in low or "pin" in low:
         return "otp_required"
-    if any(x in low for x in ("429", "403", "503", "cloudflare",
-                              "challenge", "blocked", "just a moment")):
+    if any(x in low for x in ("429", "rate limit", "rate_limited", "too many",
+                              "error 1015", "try again later", "being rate limited")) \
+            or _is_real_block_marker(low):
         return "blocked"
     if any(x in low for x in ("auth_failed", "invalid email",
                               "incorrect password", "wrong password", "password wrong",
@@ -1419,11 +1448,17 @@ def _classify_feed_error(text):
         return "PIN required. Enter the code sent to your email."
     if "429" in low or "rate limit" in low or "too many" in low:
         return "Rate limited. Waiting to retry."
-    if ("403" in low or "503" in low or "cloudflare" in low
-            or "access page" in low or "challenge" in low
-            or "just a moment" in low or "attention required" in low
-            or "cf-mitigated" in low or "blocked" in low):
-        return "Sign-in page blocked. Waiting to retry."
+    if _is_real_block_marker(low):
+        detail = str(text or "")
+        if "blocked:" in detail.lower():
+            detail = re.split(r"blocked:\s*", detail, maxsplit=1, flags=re.I)[-1].strip()
+        detail = re.sub(r"[A-Za-z0-9_\-]{24,}", "[hidden]", detail)
+        detail = re.sub(r"\s+", " ", detail).strip()[:140]
+        if detail and "sign-in page blocked" not in detail.lower():
+            return f"{detail} Use SSID/Cookies to connect directly."
+        if detail:
+            return f"{detail.rstrip('.')} — use SSID/Cookies to connect directly."
+        return "Sign-in page blocked — use SSID/Cookies to connect directly."
     if _is_dead_session_text(low):
         return "Session expired. Signing in again."
     if ("auth_failed" in low or "invalid email" in low
@@ -1637,11 +1672,12 @@ def _login_needs_lock(email):
 
 def _is_rate_limit_text(text):
     low = str(text or "").lower()
-    return any(k in low for k in (
-        "429", "403", "503", "cloudflare", "access page", "access denied",
-        "challenge", "blocked", "rate limit", "rate_limited", "too many",
+    if any(k in low for k in (
+        "429", "rate limit", "rate_limited", "too many",
         "error 1015", "try again later", "being rate limited",
-        "just a moment", "attention required", "cf-mitigated"))
+    )):
+        return True
+    return _is_real_block_marker(low)
 
 
 def _main_account_email():
@@ -3626,6 +3662,27 @@ def _install_main_rate_limit_patch(qb=None):
         _guarded_verify_login._stratex_rl_patch = True
         qb.verify_quotex_login = _guarded_verify_login
 
+    # 5. Stop bare 'cloudflare' CDN references from triggering false 'blocked' status
+    orig_cf = getattr(qb, "_is_cloudflare_block", None)
+    if orig_cf is not None and not getattr(orig_cf, "_stratex_rl_patch", False):
+        def _safe_is_cloudflare_block(text):
+            return _is_real_block_marker(text)
+
+        _safe_is_cloudflare_block._stratex_rl_patch = True
+        qb._is_cloudflare_block = _safe_is_cloudflare_block
+
+    orig_kind = getattr(qb, "_login_failure_kind", None)
+    if orig_kind is not None and not getattr(orig_kind, "_stratex_rl_patch", False):
+        def _safe_login_failure_kind(err):
+            s = str(err or "").lower()
+            if "cloudflare" in s and not _is_real_block_marker(s) and "429" not in s:
+                s_clean = s.replace("cloudflare", "")
+                return orig_kind(s_clean)
+            return orig_kind(err)
+
+        _safe_login_failure_kind._stratex_rl_patch = True
+        qb._login_failure_kind = _safe_login_failure_kind
+
     return True
 
 
@@ -3735,10 +3792,7 @@ def _backoff_for_error(text, attempt):
     is_rate = ("429" in low or "rate limit" in low or "rate_limited" in low
                or "too many" in low or "error 1015" in low
                or "try again later" in low or "being rate limited" in low)
-    hard = is_rate or ("403" in low or "503" in low
-                       or "cloudflare" in low or "access page" in low
-                       or "access denied" in low or "challenge" in low
-                       or "blocked" in low)
+    hard = is_rate or _is_real_block_marker(low)
     try:
         attempt = max(0, min(20, int(attempt or 0)))
     except (TypeError, ValueError, OverflowError):
@@ -4493,6 +4547,89 @@ def _handle_action_locked(data):
                 f"Rate limit cooldown active. Retrying automatically in {when}.")
         return resp, 200
 
+    if action == "main_use_ssid":
+        # Direct Main Account session connect (bypasses /sign-in/ when blocked by 403/CAPTCHA).
+        email = str(data.get("email") or "").strip().lower()
+        ssid = _normalize_ssid(data.get("ssid"))
+        cookies = str(data.get("cookies") or "").strip() or None
+        demo_raw = data.get("demo", True)
+        if isinstance(demo_raw, str):
+            demo = demo_raw.strip().lower() in ("1", "true", "demo", "practice", "yes", "on")
+        else:
+            demo = bool(demo_raw)
+        if not email or "@" not in email:
+            return {"error": "Enter your Quotex email address."}, 400
+        if not ssid or len(ssid) < 8:
+            return {"error": "Paste a valid SSID token from your browser."}, 400
+        qb = _qb()
+        sess_path = _session_file()
+        lock = None
+        try:
+            from pyquotex.config import session_lock as lock
+            from pyquotex.network.stealth import select_profile
+            ua = select_profile(seed=email).user_agent
+        except Exception:
+            ua = _UA
+        if lock is not None:
+            lock.acquire()
+        try:
+            existing_all = {}
+            try:
+                with open(sess_path, "r", encoding="utf-8") as f:
+                    loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    existing_all = loaded
+            except Exception:
+                existing_all = {}
+            prev = existing_all.get(email) if isinstance(existing_all.get(email), dict) else {}
+            existing_all[email] = {
+                "token": ssid,
+                "cookies": cookies if cookies is not None else prev.get("cookies"),
+                "user_agent": prev.get("user_agent") or ua,
+            }
+            if "Chrome/150.0.0.0" in str(existing_all[email]["user_agent"]):
+                existing_all[email]["user_agent"] = ua
+            os.makedirs(os.path.dirname(os.path.abspath(sess_path)), exist_ok=True)
+            _atomic_write(sess_path, lambda f: json.dump(existing_all, f, indent=2))
+        finally:
+            if lock is not None:
+                lock.release()
+        # Persist email + demo mode via mobile_app.save_env (never overwrites unrelated keys).
+        try:
+            mobile = sys.modules.get("mobile_app")
+            if mobile is not None and callable(getattr(mobile, "save_env", None)):
+                mobile.save_env({
+                    "QUOTEX_EMAIL": email,
+                    "QUOTEX_DEMO": "1" if demo else "0",
+                })
+        except Exception:
+            pass
+        try:
+            qb.LIVE_STATE.update(
+                quotex_login_verified=True,
+                quotex_verified_at=time.time(),
+            )
+            if callable(getattr(qb, "write_file", None)):
+                qb.write_file()
+        except Exception:
+            pass
+        try:
+            if callable(getattr(qb, "start_standalone_feed", None)):
+                qb.start_standalone_feed()
+        except Exception:
+            pass
+        try:
+            mobile = sys.modules.get("mobile_app")
+            if mobile is not None and callable(getattr(mobile, "_start_post_login_discovery", None)):
+                mobile._start_post_login_discovery()
+        except Exception:
+            pass
+        return {
+            "ok": True,
+            "mode": "DEMO" if demo else "REAL",
+            "message": "Session saved — connected directly using SSID/Cookies.",
+        }, 200
+
     if action in ("update_session", "use_ssid"):
         # Failed card se seedha SSID/Cookies/Proxy update: wahi
         # account in-place, duplicate nahi, sign-in bypass.
@@ -4501,7 +4638,10 @@ def _handle_action_locked(data):
         if not match:
             return {"error": "Account not found."}, 404
         row = match[0]
-        for key in ("ssid", "cookies", "proxy"):
+        raw_ssid = str(data.get("ssid") or "").strip()
+        if raw_ssid:
+            row["ssid"] = _normalize_ssid(raw_ssid)
+        for key in ("cookies", "proxy"):
             value = str(data.get(key) or "").strip()
             if value:
                 row[key] = value
@@ -4520,12 +4660,12 @@ def _handle_action_locked(data):
     if action == "add":
         email = str(data.get("email") or "").strip().lower()
         password = str(data.get("password") or "")
+        norm_ssid = _normalize_ssid(data.get("ssid"))
         if not email or "@" not in email:
             return {"error": "Enter a valid email address."}, 400
         account_id = _account_id(email)
         existing = [r for r in rows if r.get("id") == account_id]
-        if not password and not str(data.get("ssid") or "").strip() \
-                and not existing:
+        if not password and not norm_ssid and not existing:
             return {"error": "Enter your password."}, 400
         if not existing and len(rows) >= MAX_FEED_ACCOUNTS:
             return {"error": "Feed account limit reached."}, 400
@@ -4539,7 +4679,7 @@ def _handle_action_locked(data):
         _old = existing[0] if existing else {}
         row = {"id": account_id, "email": email,
                "password": password or _old.get("password") or "",
-               "ssid": str(data.get("ssid") or "").strip() or _old.get("ssid") or "",
+               "ssid": norm_ssid or _old.get("ssid") or "",
                "cookies": str(data.get("cookies") or "").strip() or _old.get("cookies") or "",
                "proxy": str(data.get("proxy") or "").strip() or _old.get("proxy") or "",
                "last_good_host": (existing[0].get("last_good_host")

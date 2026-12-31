@@ -3997,6 +3997,18 @@
           </div>
           <label class="remember-row"><input type="checkbox" id="at-remember" checked /> <span>Remember me</span></label>
           <button type="button" class="btn-signin" id="btn-signin" onclick="handleBrokerLogin(event)"><span class="btn-spinner"></span><span id="signin-label">Sign in</span></button>
+          <button type="button" class="btn-secondary" style="width:100%; margin-top:8px; padding:10px 12px; font-size:13px;" onclick="toggleMainSsidPanel()">Sign-in blocked? Connect with SSID / Cookies</button>
+          <div id="main-ssid-panel" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-subtle);">
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label class="auth-label" for="at-ssid">SSID (or full auth frame)</label>
+              <input id="at-ssid" class="auth-input" type="password" placeholder="Paste Quotex SSID token" autocomplete="off" />
+            </div>
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label class="auth-label" for="at-cookies">Cookies (optional)</label>
+              <input id="at-cookies" class="auth-input" type="password" placeholder="Paste cookies (optional)" autocomplete="off" />
+            </div>
+            <button type="button" class="btn-signin" id="btn-ssid-signin" onclick="handleMainSsidLogin()"><span class="btn-spinner"></span><span>Connect with SSID</span></button>
+          </div>
         </div>
         <div class="auth-privacy-note"><span style="color:var(--green);">🔒</span><span>Your password stays with the broker</span></div>
       </div>
@@ -13234,10 +13246,51 @@
       } catch (err) {
         const _msg = apiErrorText(err);
         showToast(_msg);
+        if (/blocked|captcha|form unavailable|403|503/i.test(String(_msg || ''))) {
+          const _p = document.getElementById('main-ssid-panel');
+          if (_p) _p.style.display = 'block';
+        }
       } finally {
         hidePassword();
         if (_btn) { _btn.classList.remove('loading'); _btn.disabled = false; }
         if (_lbl) _lbl.textContent = 'Sign in';
+      }
+    }
+    function toggleMainSsidPanel() {
+      const p = document.getElementById('main-ssid-panel');
+      if (p) p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    }
+    async function handleMainSsidLogin() {
+      const email = (document.getElementById('at-email').value || '').trim();
+      const ssid = (document.getElementById('at-ssid').value || '').trim();
+      const cookies = (document.getElementById('at-cookies').value || '').trim();
+      if (!email || !email.includes('@')) {
+        showToast('Enter your Quotex email first');
+        return;
+      }
+      if (!ssid) {
+        showToast('Paste your SSID token from browser');
+        return;
+      }
+      const btn = document.getElementById('btn-ssid-signin');
+      if (btn) { btn.classList.add('loading'); btn.disabled = true; }
+      try {
+        const res = await apiPost('/api/broker/login', {
+          feed_action: 'main_use_ssid',
+          email: email,
+          ssid: ssid,
+          cookies: cookies,
+          demo: _loginDemo,
+        }, 20000);
+        showToast((res && res.message) || 'Connected using SSID');
+        document.getElementById('at-ssid').value = '';
+        await pollState();
+        loadQueue();
+        loadFuture();
+      } catch (err) {
+        showToast(apiErrorText(err));
+      } finally {
+        if (btn) { btn.classList.remove('loading'); btn.disabled = false; }
       }
     }
 

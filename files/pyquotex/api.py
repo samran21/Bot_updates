@@ -1987,7 +1987,7 @@ class QuotexAPI:
             raw_ua = (self.session_data.get("user_agent") or "").strip()
             ua = (
                 raw_ua
-                if (raw_ua and raw_ua != "Quotex/1.0")
+                if (raw_ua and raw_ua != "Quotex/1.0" and "Chrome/150.0.0.0" not in raw_ua)
                 else self.stealth_profile.user_agent
             )
             extra_headers = {

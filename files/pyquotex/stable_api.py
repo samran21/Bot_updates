@@ -91,11 +91,11 @@ class Quotex(
 
         effective_ua = (
             select_profile(seed=self.email).user_agent
-            if (not user_agent or user_agent == "Quotex/1.0")
+            if (not user_agent or user_agent == "Quotex/1.0" or "Chrome/150.0.0.0" in user_agent)
             else user_agent
         )
         session = load_session(self.email, effective_ua)
-        if session.get("user_agent") in (None, "", "Quotex/1.0"):
+        if session.get("user_agent") in (None, "", "Quotex/1.0") or "Chrome/150.0.0.0" in str(session.get("user_agent") or ""):
             session["user_agent"] = effective_ua
         self.session_data = session
         self.on_otp_callback = on_otp_callback

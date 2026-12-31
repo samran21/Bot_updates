@@ -91,6 +91,47 @@ def _sanitized_excerpt(html: str, limit: int = 140) -> str:
     return text[:limit]
 
 
+def _extract_csrf_token(html: str) -> str | None:
+    """Extract Laravel CSRF token from input, meta tag, or inline JSON."""
+    raw = str(html or "")
+    if not raw:
+        return None
+    patterns = (
+        r'name=["\']_token["\'][^>]*value=["\']([^"\']+)',
+        r'value=["\']([^"\']+)["\'][^>]*name=["\']_token["\']',
+        r'name=["\']csrf-token["\'][^>]*content=["\']([^"\']+)',
+        r'content=["\']([^"\']+)["\'][^>]*name=["\']csrf-token["\']',
+        r'"_token"\s*:\s*"([^"]+)"',
+        r'"csrfToken"\s*:\s*"([^"]+)"',
+    )
+    for pat in patterns:
+        m = re.search(pat, raw, flags=re.I)
+        if m and m.group(1).strip():
+            return m.group(1).strip()
+    return None
+
+
+def _is_cf_block_html(low: str, headers: Any = None) -> bool:
+    """True only for actual Cloudflare/WAF block pages, not CDN script URLs."""
+    try:
+        if headers and str(headers.get("cf-mitigated", "")).lower() == "challenge":
+            return True
+    except Exception:
+        pass
+    markers = (
+        "just a moment",
+        "checking your browser",
+        "cf-chl-",
+        "challenge-platform",
+        "cf-mitigated",
+        "attention required! | cloudflare",
+        "sorry, you have been blocked",
+        "access denied",
+        "cloudflare ray id",
+    )
+    return any(m in low for m in markers)
+
+
 def classify_login_failure(html: str = "", status_code: int = 0,
                            host: str = "", headers: Any = None) -> str:
     """Asal wajah, code prefix ke saath. Har nakami ghalat
@@ -109,8 +150,7 @@ def classify_login_failure(html: str = "", status_code: int = 0,
         hint = f" (retry after {int(math.ceil(retry_after))}s)" if retry_after else ""
         http_note = f" (HTTP {code})" if code else ""
         return f"rate_limited: Sign-in rate limited{http_note}{where}{hint}."
-    if code in (403, 503) or "just a moment" in low \
-            or "cf-mitigated" in low or "cloudflare" in low:
+    if code in (403, 503) or _is_cf_block_html(low, headers):
         retry_after = _parse_retry_after_value(headers, html)
         hint = f" (retry after {int(math.ceil(retry_after))}s)" if retry_after else ""
         return (f"blocked: Sign-in page blocked "
@@ -139,30 +179,47 @@ class Login(Browser):
         self.headers: dict[str, str] = self.get_headers()
         self.full_url: str = f"{api.https_url}/{api.lang}"
 
-    def _nav_headers(self, referer: str) -> dict[str, str]:
-        """Browser-consistent navigation headers matching the active TLS fingerprint."""
-        headers = {
-            "Accept": (
-                "text/html,application/xhtml+xml,application/xml;q=0.9,"
-                "image/avif,image/webp,image/apng,*/*;q=0.8"
-            ),
-            "Accept-Language": self.stealth_profile.accept_language,
-            "Referer": referer,
-            "Upgrade-Insecure-Requests": "1",
-            "Sec-Fetch-Site": "same-origin",
-            "Sec-Fetch-Mode": "navigate",
-            "Sec-Fetch-Dest": "iframe",
-            "Sec-Fetch-User": "?1",
-        }
+    def _ch_headers(self, headers: dict[str, str]) -> dict[str, str]:
         if self.stealth_profile.sec_ch_ua:
             headers["Sec-CH-UA"] = self.stealth_profile.sec_ch_ua
             headers["Sec-CH-UA-Mobile"] = self.stealth_profile.sec_ch_ua_mobile or "?0"
             headers["Sec-CH-UA-Platform"] = self.stealth_profile.sec_ch_ua_platform or '"Windows"'
         return headers
 
+    def _nav_headers(self, referer: str | None = None, site: str = "same-origin") -> dict[str, str]:
+        """Top-level document navigation headers matching active TLS profile."""
+        headers = {
+            "Accept": (
+                "text/html,application/xhtml+xml,application/xml;q=0.9,"
+                "image/avif,image/webp,image/apng,*/*;q=0.8"
+            ),
+            "Accept-Language": self.stealth_profile.accept_language,
+            "Upgrade-Insecure-Requests": "1",
+            "Sec-Fetch-Site": site,
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-User": "?1",
+        }
+        if referer and site != "none":
+            headers["Referer"] = referer
+        return self._ch_headers(headers)
+
+    def _xhr_headers(self, referer: str) -> dict[str, str]:
+        """Headers for same-origin modal partial fetches (no iframe/Sec-Fetch-User)."""
+        headers = {
+            "Accept": "text/html, */*; q=0.01",
+            "Accept-Language": self.stealth_profile.accept_language,
+            "Referer": referer,
+            "X-Requested-With": "XMLHttpRequest",
+            "Sec-Fetch-Site": "same-origin",
+            "Sec-Fetch-Mode": "cors",
+            "Sec-Fetch-Dest": "empty",
+        }
+        return self._ch_headers(headers)
+
     def _form_headers(self, referer: str) -> dict[str, str]:
         """Headers sent when submitting an HTML form (POST)."""
-        headers = self._nav_headers(referer)
+        headers = self._nav_headers(referer, site="same-origin")
         headers.update({
             "Origin": self.api.https_url,
             "Content-Type": "application/x-www-form-urlencoded",
@@ -179,11 +236,7 @@ class Login(Browser):
             getattr(resp, "headers", None))
 
     async def get_sign_page(self):
-        headers = self._nav_headers(self.api.https_url)
-        headers["Sec-Fetch-Dest"] = "document"
-        headers["Sec-Fetch-Site"] = "none"
-        # A real browser never sends Referer on a Sec-Fetch-Site: none navigation.
-        headers.pop("Referer", None)
+        headers = self._nav_headers(referer=None, site="none")
         response = await self.send_request(
             method="GET",
             url=self.full_url,
@@ -199,25 +252,46 @@ class Login(Browser):
         return response
 
     async def get_token(self) -> None | str | AttributeValueList:
-        # Let curl_cffi's cookie jar carry updated Set-Cookie values
-        # across redirects instead of pinning a stale Cookie header.
-        req_headers = self._nav_headers(f"{self.full_url}/sign-in")
+        # 1. Reuse CSRF token already present on landing page (avoids extra request).
+        home_raw = getattr(self.response, "text", "") or ""
+        tok = _extract_csrf_token(home_raw)
+        if tok:
+            return tok
+
+        # 2. Try /sign-in/modal/ with accurate same-origin XHR headers.
+        req_headers = self._xhr_headers(self.full_url)
         if not self.get_cookies() and self.cookies:
             req_headers["Cookie"] = self.cookies
-        await self.send_request(
+        modal_resp = await self.send_request(
             "GET",
             f"{self.full_url}/sign-in/modal/",
             headers=req_headers,
         )
+        if modal_resp is not None:
+            self.response = modal_resp
         if self.is_cloudflare_challenge():
             return None
-        # Error/captcha page par get_soup raise karta hai; token
-        # regex se lo, na mile to caller asal wajah classify kare.
-        raw = self.response.text if self.response else ""
-        m = re.search(r'name=["\']_token["\'][^>]*value=["\']([^"\']+)', raw or "")
-        if not m:
-            m = re.search(r'value=["\']([^"\']+)["\'][^>]*name=["\']_token["\']', raw or "")
-        return m.group(1) if m else None
+        tok = _extract_csrf_token(self.response.text if self.response else "")
+        if tok:
+            return tok
+
+        # 3. Fallback to full /sign-in page if modal returned no token (e.g. 404/layout change).
+        if self.response is not None and self.response.status_code not in (403, 429, 503):
+            await asyncio.sleep(random.uniform(0.25, 0.55))
+            page_headers = self._nav_headers(referer=self.full_url, site="same-origin")
+            if not self.get_cookies() and self.cookies:
+                page_headers["Cookie"] = self.cookies
+            page_resp = await self.send_request(
+                "GET",
+                f"{self.full_url}/sign-in",
+                headers=page_headers,
+            )
+            if page_resp is not None:
+                self.response = page_resp
+            if self.is_cloudflare_challenge():
+                return None
+            return _extract_csrf_token(self.response.text if self.response else "")
+        return None
 
     async def awaiting_pin(
         self,
@@ -435,13 +509,14 @@ class Login(Browser):
             await asyncio.sleep(random.uniform(0.45, 1.05))
             csrf_token = await self.get_token()
             if not csrf_token:
-                # CSRF na milna ghalat password nahi: captcha/block
-                # page classify karo, warna blocked samjho.
+                # CSRF na milna ghalat password nahi aur lazmi WAF block bhi nahi:
+                # pehle actual block/captcha/429 classify karo, warna login_rejected.
                 msg = self._failure()
                 if msg.startswith("login_rejected"):
                     status_code = self.response.status_code if self.response else 0
-                    msg = (f"blocked: Sign-in form unavailable "
-                           f"(HTTP {status_code}) on {self.api.host}.")
+                    msg = (f"login_rejected: Sign-in form unavailable "
+                           f"(HTTP {status_code}) on {self.api.host}. "
+                           "Paste SSID/Cookies from browser to connect.")
                 self._record_outcome(False, msg)
                 return False, msg
 
